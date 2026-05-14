@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alvorada — Saia do Aluguel com Entrada Zero</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue:      #4DA6FF;
+      --blue-dk:   #2B8DE0;
+      --blue-deep: #1060B0;
+      --blue-tint: #EEF6FF;
+      --blue-mid:  #C5DEFF;
+      --gray:      #5A5A5A;
+      --gray-lt:   #8A8A9A;
+      --dark:      #0D1421;
+      --dark2:     #182038;
+      --white:     #FFFFFF;
+      --off:       #F4F7FA;
+      --shadow-sm: 0 2px 10px rgba(0,0,0,.07);
+      --shadow-md: 0 8px 28px rgba(0,0,0,.10);
+      --shadow-lg: 0 20px 56px rgba(0,0,0,.14);
+      --r-sm: 8px; --r-md: 16px; --r-lg: 24px; --r-xl: 32px; --r-f: 9999px;
+      --font: 'Plus Jakarta Sans', sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font); color: var(--dark); background: var(--white);
+           -webkit-font-smoothing: antialiased; line-height: 1.6; overflow-x: hidden; }
+
+    /* ── Reveal ──────────────────────────────────────────────────────── */
+    .reveal { opacity: 0; transform: translateY(28px);
+              transition: opacity .65s ease, transform .65s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+    .reveal.d1 { transition-delay: .1s; } .reveal.d2 { transition-delay: .2s; }
+    .reveal.d3 { transition-delay: .3s; } .reveal.d4 { transition-delay: .4s; }
+    .reveal.d5 { transition-delay: .5s; }
+
+    /* ── Layout ──────────────────────────────────────────────────────── */
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 96px 0; }
+    .section-header { text-align: center; margin-bottom: 56px; }
+    .sec-label { display: inline-block; font-size: 11px; font-weight: 700;
+                 letter-spacing: .12em; text-transform: uppercase; color: var(--blue);
+                 background: var(--blue-tint); padding: 5px 14px;
+                 border-radius: var(--r-f); margin-bottom: 14px; }
+    .sec-title { font-size: clamp(28px, 3.5vw, 48px); font-weight: 800; line-height: 1.15;
+                 color: var(--dark); margin-bottom: 14px; text-wrap: pretty; }
+    .sec-sub { font-size: 18px; color: var(--gray); max-width: 560px; margin: 0 auto; line-height: 1.75; }
+
+    /* ── Buttons ─────────────────────────────────────────────────────── */
+    .btn-p { display: inline-flex; align-items: center; gap: 8px; background: var(--blue);
+             color: white; font-family: var(--font); font-size: 15px; font-weight: 700;
+             padding: 14px 28px; border-radius: var(--r-f); border: none; cursor: pointer;
+             text-decoration: none; transition: background .2s, transform .15s, box-shadow .2s; }
+    .btn-p:hover { background: var(--blue-dk); transform: translateY(-2px);
+                   box-shadow: 0 8px 28px rgba(77,166,255,.38); }
+    .btn-p.lg { font-size: 17px; padding: 18px 36px; }
+    .btn-o { display: inline-flex; align-items: center; gap: 8px; background: transparent;
+             color: var(--blue); font-family: var(--font); font-size: 15px; font-weight: 600;
+             padding: 14px 28px; border-radius: var(--r-f); border: 2px solid var(--blue);
+             cursor: pointer; text-decoration: none; transition: all .2s; }
+    .btn-o:hover { background: var(--blue-tint); transform: translateY(-2px); }
+
+    /* ── Navbar ──────────────────────────────────────────────────────── */
+    .navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+              background: rgba(255,255,255,.93); backdrop-filter: blur(18px);
+              -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid rgba(0,0,0,.07);
+              transition: box-shadow .3s; }
+    .navbar.scrolled { box-shadow: var(--shadow-md); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between;
+                 height: 68px; max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+    .nav-brand { display: flex; align-items: center; gap: 10px; font-size: 19px;
+                 font-weight: 800; color: var(--dark); text-decoration: none; letter-spacing: -.01em; }
+    .nav-links { display: flex; align-items: center; gap: 32px; list-style: none; }
+    .nav-links a { font-size: 14px; font-weight: 500; color: var(--gray);
+                   text-decoration: none; transition: color .2s; }
+    .nav-links a:hover { color: var(--blue); }
+    .btn-nav { display: inline-flex; align-items: center; background: var(--blue); color: white;
+               font-family: var(--font); font-size: 14px; font-weight: 700;
+               padding: 10px 22px; border-radius: var(--r-f); text-decoration: none;
+               transition: background .2s, box-shadow .2s; }
+    .btn-nav:hover { background: var(--blue-dk); box-shadow: 0 4px 16px rgba(77,166,255,.35); }
+
+    /* ── Hero (light) ────────────────────────────────────────────────── */
+    .hero-sec { min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+                padding-top: 68px; background: white; position: relative; overflow: hidden; }
+    .hero-sec::before { content: ''; position: absolute; top: -10%; right: -5%; width: 55%; height: 90%;
+                        background: radial-gradient(ellipse, rgba(77,166,255,.07) 0%, transparent 60%);
+                        pointer-events: none; }
+    .hero-sec::after { content: none; }
+    .hero-grid { display: grid; grid-template-columns: 56% 44%; align-items: center;
+                 gap: 48px; padding: 80px 0; position: relative; z-index: 1; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 8px; font-size: 12px;
+                  font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--blue-deep);
+                  background: var(--blue-tint); border: 1px solid var(--blue-mid);
+                  padding: 6px 16px; border-radius: var(--r-f); margin-bottom: 22px; }
+    .hero-h1 { font-size: clamp(34px, 4.5vw, 60px); font-weight: 800; line-height: 1.1;
+               color: var(--dark); margin-bottom: 20px; letter-spacing: -.02em; }
+    .hero-accent { color: var(--blue); }
+    .hero-sub { font-size: 18px; line-height: 1.75; color: var(--gray);
+                margin-bottom: 36px; max-width: 500px; }
+    .hero-ctas { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+    .btn-ghost { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font);
+                 font-size: 15px; font-weight: 600; color: var(--gray); text-decoration: none;
+                 padding: 4px 0; border-bottom: 1px solid rgba(0,0,0,.2); transition: all .2s; }
+    .btn-ghost:hover { color: var(--dark); border-color: var(--dark); }
+    .hero-micro { font-size: 13px; color: var(--gray-lt); }
+    .hero-right { display: flex; justify-content: center; align-items: center; }
+    .hero-visual { position: relative; width: 100%; }
+    .hero-wave { display: none; }
+
+    /* ── Hero stats bar ──────────────────────────────────────────────── */
+    .hero-stats { display: flex; align-items: center; gap: 28px; padding-top: 26px;
+                  border-top: 1px solid rgba(0,0,0,.08); }
+    .hero-stat-div { width: 1px; height: 32px; background: rgba(0,0,0,.1); flex-shrink: 0; }
+    .hs-val { display: block; font-size: 20px; font-weight: 800; color: var(--dark); line-height: 1; }
+    .hs-lbl { display: block; font-size: 12px; color: var(--gray-lt); margin-top: 3px; }
+
+    /* ── Hero Key Visual ─────────────────────────────────────────────── */
+    .hkv { position: relative; height: 480px; width: 100%; }
+    .hkv-blob { position: absolute; right: -20px; top: 20px; width: 380px; height: 400px;
+                background: var(--blue-tint); border-radius: 50% 46% 52% 44% / 44% 46% 54% 50%;
+                z-index: 0; }
+    .hkv-dot { position: absolute; background: var(--blue-mid); border-radius: 50%; z-index: 1; }
+    .hkv-d1 { width: 18px; height: 18px; top: 6%; right: 7%; }
+    .hkv-d2 { width: 10px; height: 10px; top: 50%; left: 4%; opacity: .7; }
+    .hkv-d3 { width: 14px; height: 14px; bottom: 14%; right: 16%; opacity: .55; }
+    .hkv-card { background: white; border-radius: 20px; box-shadow: var(--shadow-lg);
+                position: absolute; z-index: 2; padding: 18px 20px; }
+    .hkv-back  { width: 218px; top: 52px; right: 22px; transform: rotate(5deg); }
+    .hkv-front { width: 236px; bottom: 44px; right: 52px; transform: rotate(-2deg); }
+    .hkv-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .hkv-icon-wrap { width: 30px; height: 30px; border-radius: 50%; display: flex;
+                     align-items: center; justify-content: center; flex-shrink: 0; }
+    .hkv-green { background: #DCFCE7; color: #16A34A; }
+    .hkv-clbl { font-size: 10px; color: var(--gray-lt); font-weight: 700; text-transform: uppercase;
+                letter-spacing: .07em; margin-bottom: 2px; }
+    .hkv-cval { font-size: 13px; font-weight: 700; color: var(--dark); }
+    .hkv-bar { height: 4px; background: var(--off); border-radius: 2px; margin-bottom: 5px; overflow: hidden; }
+    .hkv-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--blue), #4ADE80); border-radius: 2px; }
+    .hkv-bar-txt { font-size: 10px; color: #16A34A; font-weight: 700; }
+    .hkv-illus { text-align: center; margin-bottom: 10px; }
+    .hkv-badge { display: inline-block; font-size: 10px; font-weight: 700; color: white;
+                 background: #16A34A; padding: 3px 10px; border-radius: var(--r-f); margin-bottom: 6px; }
+    .hkv-ctitle { font-size: 15px; font-weight: 800; color: var(--dark); margin-bottom: 4px; }
+    .hkv-caddr { font-size: 11px; color: var(--gray-lt); display: flex; align-items: center; gap: 3px; }
+
+    /* ── Opening ─────────────────────────────────────────────────────── */
+    .opening-inner { max-width: 740px; margin: 0 auto; text-align: center; }
+    .opening-q { font-size: clamp(22px, 3vw, 32px); font-weight: 800; color: var(--dark);
+                 line-height: 1.3; margin-bottom: 24px; }
+    .opening-text { font-size: 18px; line-height: 1.8; color: var(--gray); margin-bottom: 32px; }
+    .opening-text strong { color: var(--dark); font-weight: 700; }
+    .opening-pills { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .pill { display: flex; align-items: center; gap: 7px; background: var(--blue-tint);
+            border: 1.5px solid var(--blue-mid); border-radius: var(--r-f); padding: 9px 18px;
+            font-size: 14px; font-weight: 600; color: var(--blue-deep); }
+
+    /* ── Pain ────────────────────────────────────────────────────────── */
+    .pain-sec { background: var(--off); }
+    .pain-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                 gap: 14px; margin-bottom: 32px; }
+    .pain-card { background: var(--white); border-radius: var(--r-md); padding: 22px;
+                 box-shadow: var(--shadow-sm); border-left: 3px solid var(--blue);
+                 font-size: 15px; line-height: 1.6; color: var(--dark);
+                 font-style: italic; font-weight: 500; }
+    .pain-close { text-align: center; font-size: 17px; color: var(--gray); font-weight: 500; }
+    .pain-close strong { color: var(--dark); }
+
+    /* ── Solution ────────────────────────────────────────────────────── */
+    .solution-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+    .solution-title { font-size: clamp(24px, 3vw, 36px); font-weight: 800; line-height: 1.2;
+                      color: var(--dark); margin-bottom: 22px; }
+    .solution-block { margin-bottom: 18px; font-size: 16px; color: var(--gray); line-height: 1.8; }
+    .solution-block strong { color: var(--dark); font-weight: 700; }
+    .solution-vis { display: flex; flex-direction: column; gap: 16px;
+                    background: linear-gradient(135deg, var(--blue-tint) 0%, #d5e9ff 100%);
+                    border-radius: var(--r-xl); padding: 32px; }
+    .mcmv-tier { background: white; border-radius: var(--r-md); padding: 18px 22px;
+                 border-left: 4px solid var(--blue); box-shadow: var(--shadow-sm); }
+    .mcmv-tier.green { border-left-color: #16A34A; }
+    .tier-lbl { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+                color: var(--blue); margin-bottom: 3px; }
+    .tier-lbl.green { color: #16A34A; }
+    .tier-title { font-size: 15px; font-weight: 700; color: var(--dark); margin-bottom: 3px; }
+    .tier-desc { font-size: 13px; color: var(--gray); line-height: 1.6; }
+    .alv-checklist { background: white; border-radius: var(--r-md); padding: 18px 22px;
+                     border: 1px solid rgba(0,0,0,.08); }
+    .alv-checklist-lbl { font-size: 11px; font-weight: 700; letter-spacing: .1em;
+                          text-transform: uppercase; color: var(--gray-lt); margin-bottom: 12px; }
+    .alv-check-item { display: flex; align-items: center; gap: 10px; margin-bottom: 9px;
+                      font-size: 14px; color: var(--dark); font-weight: 500; }
+    .alv-check-item:last-child { margin-bottom: 0; }
+
+    /* ── Benefits ────────────────────────────────────────────────────── */
+    .benefits-sec { background: var(--blue-tint); }
+    .benefits-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .ben-card { background: white; border-radius: var(--r-lg); padding: 28px;
+                box-shadow: var(--shadow-sm); transition: transform .2s, box-shadow .2s; }
+    .ben-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .ben-icon { width: 46px; height: 46px; background: var(--blue-tint); border-radius: var(--r-sm);
+                display: flex; align-items: center; justify-content: center;
+                margin-bottom: 14px; color: var(--blue); }
+    .ben-title { font-size: 15px; font-weight: 700; color: var(--dark); margin-bottom: 7px; }
+    .ben-desc { font-size: 13px; color: var(--gray); line-height: 1.7; }
+
+    /* ── Social Proof ────────────────────────────────────────────────── */
+    .social-sec { background: var(--dark); color: white; }
+    .social-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;
+                    text-align: center; margin-bottom: 56px; }
+    .stat-num { font-size: clamp(40px, 5vw, 60px); font-weight: 800; color: var(--blue);
+                line-height: 1; margin-bottom: 8px; }
+    .stat-lbl { font-size: 14px; color: rgba(255,255,255,.6); }
+    .testis-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .testi-card { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+                  border-radius: var(--r-lg); padding: 26px; }
+    .testi-ph { display: flex; flex-direction: column; align-items: center; justify-content: center;
+                gap: 10px; min-height: 140px; color: rgba(255,255,255,.28);
+                border: 2px dashed rgba(255,255,255,.14); border-radius: var(--r-md);
+                font-size: 12px; text-align: center; line-height: 1.65; padding: 16px; }
+    .testi-ph-label { font-size: 10px; font-weight: 700; letter-spacing: .1em;
+                      text-transform: uppercase; color: rgba(77,166,255,.5); margin-bottom: 4px; }
+
+    /* ── Properties ──────────────────────────────────────────────────── */
+    .props-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 32px; }
+    .prop-card { background: white; border-radius: var(--r-lg); overflow: hidden;
+                 box-shadow: var(--shadow-sm); border: 1.5px solid rgba(0,0,0,.07);
+                 transition: transform .2s, box-shadow .2s; }
+    .prop-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .prop-img { height: 196px; position: relative; display: flex; align-items: center; justify-content: center; }
+    .prop-badges { position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; }
+    .prop-badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: var(--r-f);
+                  background: var(--blue); color: white; }
+    .prop-badge.green { background: #16A34A; }
+    .prop-body { padding: 18px 20px; }
+    .prop-name { font-size: 16px; font-weight: 700; color: var(--dark); margin-bottom: 3px; }
+    .prop-loc { font-size: 12px; color: var(--gray-lt); margin-bottom: 12px;
+                display: flex; align-items: center; gap: 4px; }
+    .prop-specs { display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .prop-spec { display: flex; align-items: center; gap: 4px; font-size: 12px;
+                 color: var(--gray); font-weight: 500; }
+    .prop-foot { display: flex; align-items: center; justify-content: space-between;
+                 padding-top: 12px; border-top: 1px solid rgba(0,0,0,.07); }
+    .prop-price { font-size: 17px; font-weight: 800; color: var(--dark); }
+    .prop-cta { display: inline-flex; align-items: center; gap: 6px; background: var(--blue);
+                color: white; font-family: var(--font); font-size: 12px; font-weight: 700;
+                padding: 9px 16px; border-radius: var(--r-f); text-decoration: none; transition: background .2s; }
+    .prop-cta:hover { background: var(--blue-dk); }
+    .props-more { text-align: center; }
+
+    /* ── Objections ──────────────────────────────────────────────────── */
+    .obj-sec { background: var(--off); }
+    .obj-list { display: flex; flex-direction: column; gap: 14px; max-width: 820px; margin: 0 auto; }
+    .obj-item { background: white; border-radius: var(--r-md); box-shadow: var(--shadow-sm); }
+    .obj-header { display: flex; align-items: center; justify-content: space-between;
+                  padding: 20px 24px; cursor: pointer; user-select: none; transition: background .15s; }
+    .obj-header:hover { background: var(--off); }
+    .obj-q { font-size: 15px; font-weight: 700; color: var(--dark); flex: 1; line-height: 1.4; }
+    .obj-tag { font-size: 11px; font-weight: 700; color: var(--blue); background: var(--blue-tint);
+               padding: 3px 10px; border-radius: var(--r-f); margin-right: 12px; white-space: nowrap; }
+    .obj-chev { flex-shrink: 0; color: var(--blue); transition: transform .3s; }
+    .obj-item.open .obj-chev { transform: rotate(180deg); }
+    .obj-body { max-height: 0; overflow: hidden; transition: max-height .4s ease; }
+    .obj-item.open .obj-body { max-height: 300px; }
+    .obj-body-in { padding: 16px 24px 22px; font-size: 15px; line-height: 1.8; color: var(--gray);
+                   border-top: 1px solid rgba(0,0,0,.07); }
+
+    /* ── Guarantee ───────────────────────────────────────────────────── */
+    .guar-sec { background: var(--blue); color: white; text-align: center; }
+    .guar-badge { display: inline-flex; align-items: center; gap: 8px;
+                  background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.3);
+                  border-radius: var(--r-f); padding: 7px 18px; font-size: 12px;
+                  font-weight: 700; margin-bottom: 22px; letter-spacing: .04em; }
+    .guar-title { font-size: clamp(26px, 4vw, 42px); font-weight: 800; line-height: 1.2; margin-bottom: 18px; }
+    .guar-text { font-size: 18px; line-height: 1.8; opacity: .9; max-width: 580px; margin: 0 auto 32px; }
+    .btn-guar { display: inline-flex; align-items: center; gap: 8px; background: white;
+                color: var(--blue-deep); font-family: var(--font); font-size: 17px; font-weight: 800;
+                padding: 18px 36px; border-radius: var(--r-f); text-decoration: none;
+                transition: transform .2s, box-shadow .2s; }
+    .btn-guar:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(0,0,0,.15); }
+
+    /* ── Urgency ─────────────────────────────────────────────────────── */
+    .urgency { background: #EA580C; color: white; text-align: center;
+               padding: 13px 24px; font-size: 14px; font-weight: 600; }
+    .urgency strong { font-weight: 800; }
+    .urgency a { color: white; font-weight: 800; text-decoration: underline; }
+
+    /* ── FAQ ──────────────────────────────────────────────────────────── */
+    .faq-list { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .faq-item { border-radius: var(--r-md); border: 1.5px solid rgba(0,0,0,.09);
+                transition: border-color .2s, box-shadow .2s; }
+    .faq-item:hover { border-color: var(--blue-mid); }
+    .faq-item.open { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(77,166,255,.12); }
+    .faq-header { display: flex; align-items: center; justify-content: space-between;
+                  padding: 20px 24px; cursor: pointer; user-select: none; gap: 16px; }
+    .faq-q { font-size: 15px; font-weight: 600; color: var(--dark); flex: 1; line-height: 1.5; }
+    .faq-chev { flex-shrink: 0; color: var(--blue); transition: transform .3s; }
+    .faq-item.open .faq-chev { transform: rotate(180deg); }
+    .faq-body { max-height: 0; overflow: hidden; transition: max-height .4s ease; }
+    .faq-item.open .faq-body { max-height: 400px; }
+    .faq-body-in { padding: 16px 24px 20px; font-size: 15px; line-height: 1.8; color: var(--gray);
+                   border-top: 1px solid rgba(0,0,0,.07); }
+
+    /* ── Final CTA ───────────────────────────────────────────────────── */
+    .final-sec { background: var(--dark); color: white; text-align: center; }
+    .final-title { font-size: clamp(28px, 4vw, 52px); font-weight: 800; line-height: 1.2; margin-bottom: 18px; }
+    .final-title span { color: var(--blue); }
+    .final-sub { font-size: 18px; color: rgba(255,255,255,.68); max-width: 540px;
+                 margin: 0 auto 36px; line-height: 1.75; }
+    .final-pills { display: flex; align-items: center; justify-content: center; gap: 24px;
+                   flex-wrap: wrap; font-size: 13px; color: rgba(255,255,255,.4); margin-top: 16px; }
+    .final-pills span { display: flex; align-items: center; gap: 6px; }
+    .ps-block { margin-top: 56px; background: rgba(255,255,255,.05);
+                border: 1px solid rgba(255,255,255,.1); border-radius: var(--r-lg);
+                padding: 26px 32px; max-width: 680px; margin-left: auto; margin-right: auto; text-align: left; }
+    .ps-lbl { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+              color: var(--blue); margin-bottom: 8px; }
+    .ps-text { font-size: 15px; line-height: 1.8; color: rgba(255,255,255,.6); }
+
+    /* ── Footer ──────────────────────────────────────────────────────── */
+    .footer { background: #070B14; color: rgba(255,255,255,.45); padding: 40px 0; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between;
+                    max-width: 1160px; margin: 0 auto; padding: 0 24px;
+                    gap: 24px; flex-wrap: wrap; }
+    .footer-brand { display: flex; align-items: center; gap: 10px; font-size: 18px;
+                    font-weight: 800; color: white; text-decoration: none; }
+    .footer-lgpd { font-size: 12px; line-height: 1.7; max-width: 460px; }
+    .footer-lgpd a { color: var(--blue); text-decoration: none; }
+    .footer-links { display: flex; gap: 16px; }
+    .footer-links a { font-size: 13px; color: rgba(255,255,255,.38); text-decoration: none; transition: color .2s; }
+    .footer-links a:hover { color: white; }
+
+    /* ── Floating WA ──────────────────────────────────────────────────── */
+    .floating-wa { position: fixed; bottom: 28px; right: 28px; z-index: 300; }
+    .floating-wa a { display: flex; align-items: center; justify-content: center;
+                     width: 58px; height: 58px; background: #25D366; border-radius: 50%;
+                     box-shadow: 0 6px 24px rgba(37,211,102,.4); text-decoration: none;
+                     animation: wa-pulse 3s ease-in-out infinite; transition: transform .2s; }
+    .floating-wa a:hover { transform: scale(1.1); animation: none; }
+    @keyframes wa-pulse { 0%,100% { box-shadow: 0 6px 24px rgba(37,211,102,.4); }
+                          50%       { box-shadow: 0 6px 32px rgba(37,211,102,.65); } }
+    .lgpd-note { text-align: center; font-size: 12px; color: var(--gray-lt); margin-top: 14px; }
+    .lgpd-note a { color: var(--blue); text-decoration: none; }
+
+    /* ── Steps / Board Game Trail ───────────────────────────────────── */
+    .steps-sec { background: var(--off); }
+    .steps-board {
+      display: grid;
+      grid-template-columns: 1fr 44px 1fr 44px 1fr;
+      grid-template-rows: auto 44px auto 44px auto;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .step-tile {
+      background: white;
+      border: 2px solid var(--blue-mid);
+      border-radius: 18px;
+      padding: 22px 18px;
+      text-align: center;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .step-tile:not(.step-goal):hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .step-tile-1 { grid-column: 1; grid-row: 1; }
+    .step-tile-2 { grid-column: 3; grid-row: 1; }
+    .step-tile-3 { grid-column: 5; grid-row: 1; }
+    .step-tile-4 { grid-column: 5; grid-row: 3; }
+    .step-tile-5 { grid-column: 3; grid-row: 3; }
+    .step-tile-6 { grid-column: 1; grid-row: 3; }
+    .step-tile-7 { grid-column: 1 / 6; grid-row: 5; border: none; border-radius: 24px;
+                   background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dk) 100%); }
+    .step-n { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .1em;
+              color: var(--blue); background: var(--blue-tint); padding: 3px 10px;
+              border-radius: var(--r-f); margin-bottom: 10px; }
+    .step-icon-wrap { width: 38px; height: 38px; background: var(--blue-tint); border-radius: 50%;
+                      display: flex; align-items: center; justify-content: center;
+                      margin: 0 auto 10px; color: var(--blue); }
+    .step-title { font-size: 13px; font-weight: 700; color: var(--dark); margin-bottom: 6px; line-height: 1.4; }
+    .step-body  { font-size: 12px; color: var(--gray); line-height: 1.6; }
+    .step-conn  { display: flex; align-items: center; justify-content: center; }
+    .step-conn-12 { grid-column: 2; grid-row: 1; }
+    .step-conn-23 { grid-column: 4; grid-row: 1; }
+    .step-conn-34 { grid-column: 5; grid-row: 2; }
+    .step-conn-45 { grid-column: 4; grid-row: 3; }
+    .step-conn-56 { grid-column: 2; grid-row: 3; }
+    .step-conn-67 { grid-column: 1; grid-row: 4; }
+    .sc-arrow { background: var(--blue-mid); position: relative; }
+    .sc-right, .sc-left { width: 28px; height: 2px; }
+    .sc-down  { width: 2px; height: 28px; }
+    .sc-right::after  { content:''; position:absolute; right:-5px; top:-4px; width:0; height:0;
+                        border-left:7px solid var(--blue-mid); border-top:4.5px solid transparent; border-bottom:4.5px solid transparent; }
+    .sc-left::before  { content:''; position:absolute; left:-5px; top:-4px; width:0; height:0;
+                        border-right:7px solid var(--blue-mid); border-top:4.5px solid transparent; border-bottom:4.5px solid transparent; }
+    .sc-down::after   { content:''; position:absolute; bottom:-5px; left:-4px; width:0; height:0;
+                        border-top:7px solid var(--blue-mid); border-left:4.5px solid transparent; border-right:4.5px solid transparent; }
+    .step-goal-inner  { display:flex; flex-direction:column; align-items:center; gap:8px; padding:20px; }
+    .step-n-goal { background: rgba(255,255,255,.22); color: white; }
+    .step-goal-title { font-size: clamp(22px,3vw,30px); font-weight: 800; color: white; }
+    .step-goal-body   { font-size: 17px; color: rgba(255,255,255,.9); text-align: center; }
+    .step-goal-note   { font-size: 13px; color: rgba(255,255,255,.6); }
+    .step-goal-btn    { display:inline-flex; align-items:center; gap:8px; background:white;
+                        color:var(--blue-deep); font-family:var(--font); font-size:16px; font-weight:800;
+                        padding:14px 32px; border-radius:var(--r-f); text-decoration:none;
+                        transition:transform .2s,box-shadow .2s; margin-top:8px; }
+    .step-goal-btn:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(0,0,0,.15); }
+
+    /* ── Responsive ──────────────────────────────────────────────────── */
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: 1fr; text-align: center; gap: 32px; padding: 48px 0; }
+      .hero-left { order: 2; }
+      .hero-right { order: 1; }
+      .hero-visual { width: 100%; max-width: 420px; margin: 0 auto; }
+      .hkv { height: 340px; }
+      .hkv-blob { width: 280px; height: 300px; right: -10px; top: 10px; }
+      .hkv-back  { width: 170px; top: 30px; right: 10px; }
+      .hkv-front { width: 185px; bottom: 20px; right: 30px; }
+      .hero-stats { justify-content: center; }
+      .hero-ctas { justify-content: center; }
+      .hero-sub { margin: 0 auto 28px; }
+      .solution-grid { grid-template-columns: 1fr; }
+      .benefits-grid { grid-template-columns: repeat(2, 1fr); }
+      .testis-grid { grid-template-columns: 1fr; }
+      .props-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+      .steps-board { display: flex; flex-direction: column; gap: 12px; }
+      .step-conn { display: none; }
+      .step-tile { text-align: left; }
+      .step-icon-wrap { margin: 0 0 10px 0; }
+    }
+    @media (max-width: 600px) {
+      section { padding: 64px 0; }
+      .hero-sec { min-height: unset; padding-top: 92px; }
+      /* Grid compacto: visual menor no topo, conteúdo visível na primeira dobra */
+      .hero-grid { padding: 24px 0 32px; gap: 20px; }
+      .hero-visual { max-width: 300px; }
+      /* Visual: altura reduzida, cards reposicionados para caber sem cortes */
+      .hkv { height: 240px; overflow: visible; }
+      .hkv-blob { width: 200px; height: 220px; right: -6px; top: 8px; }
+      .hkv-back  { width: 148px; top: 18px; right: 4px; padding: 12px 14px; }
+      .hkv-front { width: 160px; bottom: 6px; right: 20px; padding: 12px 14px; }
+      /* Tipografia compacta */
+      .hero-badge { margin-bottom: 10px; }
+      .hero-h1 { margin-bottom: 12px; }
+      .hero-sub { font-size: 15px; line-height: 1.6; margin-bottom: 20px; }
+      /* Botão numa linha só */
+      .hero-ctas .btn-p.lg { font-size: 15px; padding: 14px 24px; white-space: nowrap; }
+      /* Stats */
+      .hero-stats { gap: 14px; padding-top: 18px; }
+      .hs-val { font-size: 17px; }
+      /* Restante da página */
+      .benefits-grid { grid-template-columns: 1fr; }
+      .social-stats { grid-template-columns: 1fr; gap: 24px; }
+      .props-grid { grid-template-columns: 1fr; }
+      .footer-inner { flex-direction: column; text-align: center; }
+    }
+  </style>
+
+  <script>
+    const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+      "whatsapp": "5511999999999",
+      "showUrgency": true,
+      "ctaLabel": "Simular gratuitamente",
+      "primaryColor": "#4DA6FF"
+    }/*EDITMODE-END*/;
+
+    const LP_DATA = {
+      benefits: [
+        { icon: "home",   title: "Entrada zero ou mínima",       desc: "Na maioria dos casos, você não precisa ter dinheiro guardado pra começar." },
+        { icon: "calc",   title: "Parcela que cabe no bolso",     desc: "Simulamos pra você pagar menos do que paga hoje de aluguel." },
+        { icon: "shield", title: "Suporte até a aprovação",       desc: "A Alvorada cuida de toda a documentação e burocracia, do início ao fim." },
+        { icon: "chat",   title: "Atendimento sem enrolação",     desc: "Você fala com um especialista de verdade, não com um robô." },
+        { icon: "search", title: "Imóveis pro seu perfil",        desc: "Sem perder tempo visitando o que não serve. Buscamos o que encaixa em você." },
+        { icon: "star",   title: "Consultoria 100% gratuita",     desc: "Nosso suporte não tem custo algum pra você — da simulação ao financiamento." }
+      ],
+      properties: [
+        { id:1, name:"Residencial Aurora",       hood:"Jardim das Flores",  city:"São Paulo – SP",  beds:2, suite:false, balcony:true,  price:"R$ 185.000", zero:true,  grad:"linear-gradient(145deg,#0F2744 0%,#1A4A7A 60%,#2870B8 100%)" },
+        { id:2, name:"Condomínio Sol Nascente",  hood:"Vila Nova",           city:"São Paulo – SP",  beds:2, suite:true,  balcony:true,  price:"R$ 235.000", zero:true,  grad:"linear-gradient(145deg,#082A20 0%,#0F5040 60%,#1A7060 100%)" },
+        { id:3, name:"Parque das Famílias",      hood:"Jardim Primavera",    city:"Guarulhos – SP",  beds:3, suite:true,  balcony:true,  price:"R$ 290.000", zero:false, grad:"linear-gradient(145deg,#1A1610 0%,#3A2E1A 60%,#614F2A 100%)" }
+      ],
+      objections: [
+        { q:'"O financiamento vai ser mais caro que meu aluguel."', a:'Faz sentido pensar assim — mas os números costumam surpreender. Com as condições do Minha Casa Minha Vida, muita gente acaba pagando uma parcela igual ou menor ao que já paga de aluguel. E a diferença é que agora o imóvel é seu. Simule sem compromisso e veja com seus próprios olhos.' },
+        { q:'"Preciso ter renda alta pra comprar um imóvel."', a:'Esse é o maior mito do mercado imobiliário. Com renda a partir de R$2.150, você já pode se qualificar pelo MCMV. A Alvorada faz a análise do seu perfil gratuitamente e te mostra o que é possível agora.' },
+        { q:'"Não sei se meu perfil vai ser aprovado."', a:'Essa é exatamente a nossa função. A Alvorada analisa seu perfil gratuitamente, orienta o que precisa ser ajustado e trabalha pra maximizar o valor da sua carta de crédito. Você não precisa entender de financiamento — pra isso existe a gente.' }
+      ],
+      faq: [
+        { q:"Preciso ter o nome limpo pra financiar?", a:"Sim. Para aprovar o financiamento pelo MCMV é necessário estar com o nome limpo. Se você tem restrições no CPF, a Alvorada pode te orientar sobre os próximos passos pra regularizar sua situação e voltar a financiar assim que estiver apto." },
+        { q:"Qual a renda mínima pra participar do Minha Casa Minha Vida?", a:"A renda mínima é de R$2.150. Para famílias com renda até R$2.800, o governo oferece subsídio direto — parte do imóvel é bancada pelo programa. Para rendas acima disso e até R$13.000, o MCMV ainda oferece taxas e condições melhores que o mercado tradicional, sem subsídio." },
+        { q:"Preciso ter dinheiro guardado pra dar entrada?", a:"Na maioria dos imóveis que trabalhamos, a entrada é zero ou muito baixa. A Alvorada busca as opções que melhor se encaixam no seu perfil financeiro." },
+        { q:"Como funciona o processo depois que entro em contato?", a:"Um especialista da Alvorada faz uma análise gratuita do seu perfil, apresenta os imóveis disponíveis e conduz todo o processo de documentação e aprovação do financiamento." },
+        { q:"Quanto tempo leva pra aprovar o financiamento?", a:"O prazo varia de acordo com cada banco e perfil. A Alvorada trabalha pra acelerar esse processo e te mantém informado em cada etapa." },
+        { q:"O atendimento de vocês é pago?", a:"Não. Nossa consultoria é totalmente gratuita pra você." },
+        { q:"Consigo financiar mesmo sendo autônomo ou MEI?", a:"Sim. Autônomos e MEIs podem financiar pelo MCMV. A documentação é diferente, mas a Alvorada já tem experiência com esse perfil e te orienta em cada passo." }
+      ]
+    };
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    /* ─────────────────────────────────────────────────────────────────────
+       tweaks-panel.jsx — inlined
+    ───────────────────────────────────────────────────────────────────── */
+    const __TWEAKS_STYLE = `
+      .twk-panel{position:fixed;right:16px;bottom:16px;z-index:2147483646;width:280px;
+        max-height:calc(100vh - 32px);display:flex;flex-direction:column;
+        transform:scale(var(--dc-inv-zoom,1));transform-origin:bottom right;
+        background:rgba(250,249,247,.78);color:#29261b;
+        -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
+        border:.5px solid rgba(255,255,255,.6);border-radius:14px;
+        box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 12px 40px rgba(0,0,0,.18);
+        font:11.5px/1.4 ui-sans-serif,system-ui,-apple-system,sans-serif;overflow:hidden}
+      .twk-hd{display:flex;align-items:center;justify-content:space-between;
+        padding:10px 8px 10px 14px;cursor:move;user-select:none}
+      .twk-hd b{font-size:12px;font-weight:600;letter-spacing:.01em}
+      .twk-x{appearance:none;border:0;background:transparent;color:rgba(41,38,27,.55);
+        width:22px;height:22px;border-radius:6px;cursor:default;font-size:13px;line-height:1}
+      .twk-x:hover{background:rgba(0,0,0,.06);color:#29261b}
+      .twk-body{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px;
+        overflow-y:auto;overflow-x:hidden;min-height:0;
+        scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.15) transparent}
+      .twk-row{display:flex;flex-direction:column;gap:5px}
+      .twk-row-h{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+      .twk-lbl{display:flex;justify-content:space-between;align-items:baseline;color:rgba(41,38,27,.72)}
+      .twk-lbl>span:first-child{font-weight:500}
+      .twk-val{color:rgba(41,38,27,.5);font-variant-numeric:tabular-nums}
+      .twk-sect{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+        color:rgba(41,38,27,.45);padding:10px 0 0}
+      .twk-sect:first-child{padding-top:0}
+      .twk-field{appearance:none;box-sizing:border-box;width:100%;min-width:0;height:26px;padding:0 8px;
+        border:.5px solid rgba(0,0,0,.1);border-radius:7px;
+        background:rgba(255,255,255,.6);color:inherit;font:inherit;outline:none}
+      .twk-field:focus{border-color:rgba(0,0,0,.25);background:rgba(255,255,255,.85)}
+      .twk-toggle{position:relative;width:32px;height:18px;border:0;border-radius:999px;
+        background:rgba(0,0,0,.15);transition:background .15s;cursor:default;padding:0}
+      .twk-toggle[data-on="1"]{background:#34c759}
+      .twk-toggle i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+        background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+      .twk-toggle[data-on="1"] i{transform:translateX(14px)}
+      .twk-chips{display:flex;gap:6px}
+      .twk-chip{position:relative;appearance:none;flex:1;min-width:0;height:46px;
+        padding:0;border:0;border-radius:6px;overflow:hidden;cursor:default;
+        box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.06);
+        transition:transform .12s,box-shadow .12s}
+      .twk-chip[data-on="1"]{box-shadow:0 0 0 1.5px rgba(0,0,0,.85),0 2px 6px rgba(0,0,0,.15)}
+      .twk-chip svg{position:absolute;top:6px;left:6px;width:13px;height:13px;
+        filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+    `;
+
+    function TweaksPanel({ title = 'Tweaks', children }) {
+      const [open, setOpen] = React.useState(false);
+      const dragRef = React.useRef(null);
+      const offsetRef = React.useRef({ x: 16, y: 16 });
+      const PAD = 16;
+
+      const clampToViewport = React.useCallback(() => {
+        const panel = dragRef.current;
+        if (!panel) return;
+        const w = panel.offsetWidth, h = panel.offsetHeight;
+        const maxRight = Math.max(PAD, window.innerWidth - w - PAD);
+        const maxBottom = Math.max(PAD, window.innerHeight - h - PAD);
+        offsetRef.current = {
+          x: Math.min(maxRight, Math.max(PAD, offsetRef.current.x)),
+          y: Math.min(maxBottom, Math.max(PAD, offsetRef.current.y)),
+        };
+        panel.style.right = offsetRef.current.x + 'px';
+        panel.style.bottom = offsetRef.current.y + 'px';
+      }, []);
+
+      React.useEffect(() => {
+        const onMsg = (e) => {
+          const t = e?.data?.type;
+          if (t === '__activate_edit_mode') setOpen(true);
+          else if (t === '__deactivate_edit_mode') setOpen(false);
+        };
+        window.addEventListener('message', onMsg);
+        window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+        return () => window.removeEventListener('message', onMsg);
+      }, []);
+
+      const dismiss = () => {
+        setOpen(false);
+        window.parent.postMessage({ type: '__edit_mode_dismissed' }, '*');
+      };
+
+      const onDragStart = (e) => {
+        const panel = dragRef.current;
+        if (!panel) return;
+        const r = panel.getBoundingClientRect();
+        const sx = e.clientX, sy = e.clientY;
+        const startRight = window.innerWidth - r.right;
+        const startBottom = window.innerHeight - r.bottom;
+        const move = (ev) => {
+          offsetRef.current = { x: startRight - (ev.clientX - sx), y: startBottom - (ev.clientY - sy) };
+          clampToViewport();
+        };
+        const up = () => { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up); };
+        window.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', up);
+      };
+
+      if (!open) return null;
+      return (
+        <>
+          <style>{__TWEAKS_STYLE}</style>
+          <div ref={dragRef} className="twk-panel" style={{ right: offsetRef.current.x, bottom: offsetRef.current.y }}>
+            <div className="twk-hd" onMouseDown={onDragStart}>
+              <b>{title}</b>
+              <button className="twk-x" onMouseDown={(e) => e.stopPropagation()} onClick={dismiss}>✕</button>
+            </div>
+            <div className="twk-body">{children}</div>
+          </div>
+        </>
+      );
+    }
+
+    function TweakSection({ title, children }) {
+      return (<><div className="twk-sect">{title}</div>{children}</>);
+    }
+
+    function TweakText({ label, value, placeholder, onChange }) {
+      return (
+        <div className="twk-row">
+          <div className="twk-lbl"><span>{label}</span></div>
+          <input className="twk-field" type="text" value={value} placeholder={placeholder}
+                 onChange={(e) => onChange(e.target.value)} />
+        </div>
+      );
+    }
+
+    function TweakToggle({ label, value, onChange }) {
+      return (
+        <div className="twk-row twk-row-h">
+          <div className="twk-lbl"><span>{label}</span></div>
+          <button type="button" className="twk-toggle" data-on={value ? '1' : '0'}
+                  onClick={() => onChange(!value)}><i /></button>
+        </div>
+      );
+    }
+
+    function TweakColor({ label, value, options, onChange }) {
+      const key = (o) => String(JSON.stringify(o)).toLowerCase();
+      const cur = key(value);
+      const isLight = (hex) => {
+        const h = String(hex).replace('#','');
+        const x = h.length===3 ? h.replace(/./g,c=>c+c) : h.padEnd(6,'0');
+        const n = parseInt(x.slice(0,6),16);
+        if(Number.isNaN(n)) return true;
+        const r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+        return r*299+g*587+b*114>148000;
+      };
+      return (
+        <div className="twk-row">
+          <div className="twk-lbl"><span>{label}</span></div>
+          <div className="twk-chips">
+            {options.map((o, i) => {
+              const colors = Array.isArray(o) ? o : [o];
+              const [hero] = colors;
+              const on = key(o) === cur;
+              return (
+                <button key={i} type="button" className="twk-chip" data-on={on ? '1' : '0'}
+                        style={{ background: hero }} onClick={() => onChange(o)}>
+                  {on && (
+                    <svg viewBox="0 0 14 14" aria-hidden="true">
+                      <path d="M3 7.2 5.8 10 11 4.2" fill="none" strokeWidth="2.2"
+                            strokeLinecap="round" strokeLinejoin="round"
+                            stroke={isLight(hero) ? 'rgba(0,0,0,.78)' : '#fff'} />
+                    </svg>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    /* ─────────────────────────────────────────────────────────────────────
+       lp-app.jsx — inlined
+    ───────────────────────────────────────────────────────────────────── */
+    const { useState, useEffect } = React;
+
+    const waUrl = (num, msg) => `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
+
+    function useScrollReveal() {
+      useEffect(() => {
+        const io = new IntersectionObserver(
+          (entries) => entries.forEach((e) => {
+            if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+          }),
+          { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+        );
+        // Só observa elementos que ainda não foram revelados
+        document.querySelectorAll('.reveal:not(.visible)').forEach((el) => io.observe(el));
+        return () => io.disconnect();
+      }, []); // Roda apenas uma vez na montagem
+    }
+
+    function useTweaks() {
+      const [t, setT] = useState({ ...TWEAK_DEFAULTS });
+      const [show, setShow] = useState(false);
+      const setTweak = (key, val) => {
+        const patch = typeof key === 'object' ? key : { [key]: val };
+        setT((prev) => ({ ...prev, ...patch }));
+        window.parent.postMessage({ type: '__edit_mode_set_keys', edits: patch }, '*');
+      };
+      useEffect(() => {
+        const h = (e) => {
+          if (e.data?.type === '__activate_edit_mode') setShow(true);
+          if (e.data?.type === '__deactivate_edit_mode') setShow(false);
+        };
+        window.addEventListener('message', h);
+        window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+        return () => window.removeEventListener('message', h);
+      }, []);
+      return { t, setTweak, show };
+    }
+
+    /* ── Icons ───────────────────────────────────────────────────────── */
+    const PATHS = {
+      home: <path d="M3 12l9-9 9 9v9a1 1 0 01-1 1h-5v-5h-6v5H4a1 1 0 01-1-1v-9z" />,
+      calc: <><rect x="4" y="2" width="16" height="20" rx="2" /><line x1="8" y1="6" x2="16" y2="6" /><line x1="8" y1="10" x2="16" y2="10" /><line x1="8" y1="14" x2="12" y2="14" /></>,
+      shield: <path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7L12 2z" />,
+      chat: <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />,
+      search: <><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></>,
+      star: <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />,
+      check: <polyline points="20 6 9 17 4 12" />,
+      arrow: <><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></>,
+      chevron: <polyline points="6 9 12 15 18 9" />,
+      pin: <><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" /><circle cx="12" cy="10" r="3" /></>,
+      bed: <><path d="M2 4v16" /><path d="M2 8h18a2 2 0 012 2v10" /><path d="M2 17h20" /><path d="M6 8v9" /></>
+    };
+
+    function Ico({ name, size = 20, ...rest }) {
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...rest}>
+          {PATHS[name]}
+        </svg>
+      );
+    }
+
+    function WaIco({ size = 22, ...rest }) {
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" {...rest}>
+          <path d="M12 2C6.48 2 2 6.48 2 12c0 1.9.52 3.67 1.42 5.18L2 22l4.96-1.38A9.97 9.97 0 0012 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm4.98 13.98c-.2.57-1.18 1.09-1.63 1.16-.4.06-.93.08-1.5-.1-.37-.11-.84-.27-1.45-.53-2.55-1.1-4.21-3.66-4.34-3.82-.12-.17-1.04-1.39-1.04-2.66 0-1.27.66-1.9.92-2.16.25-.26.54-.32.72-.32h.51c.16 0 .38.06.59.48l.8 1.9c.07.16.11.34 0 .5l-.3.5-.3.38c-.1.13-.22.28-.1.55.14.28.6 1 1.29 1.62.88.79 1.62 1.03 1.9 1.16.28.12.44.1.6-.06l.42-.49c.17-.2.34-.18.57-.1l1.81.85c.23.11.38.17.43.26.05.1.05.57-.15 1.14z" />
+        </svg>
+      );
+    }
+
+    function LogoIcon({ color = '#4DA6FF', size = 28 }) {
+      return (
+        <svg width={size} height={Math.round(size * .78)} viewBox="0 0 28 22" fill="none">
+          <circle cx="14" cy="10" r="6" fill={color} opacity=".2" />
+          <path d="M8 10 A6 6 0 0 1 20 10" stroke={color} strokeWidth="2.5" strokeLinecap="round" fill="none" />
+          <line x1="14" y1="3" x2="14" y2="1" stroke={color} strokeWidth="2" strokeLinecap="round" />
+          <line x1="19.5" y1="5.5" x2="21" y2="4" stroke={color} strokeWidth="2" strokeLinecap="round" />
+          <line x1="8.5" y1="5.5" x2="7" y2="4" stroke={color} strokeWidth="2" strokeLinecap="round" />
+          <line x1="23" y1="10" x2="26" y2="10" stroke={color} strokeWidth="2" strokeLinecap="round" />
+          <line x1="2" y1="10" x2="5" y2="10" stroke={color} strokeWidth="2" strokeLinecap="round" />
+          <line x1="1" y1="14" x2="27" y2="14" stroke={color} strokeWidth="2.5" strokeLinecap="round" />
+        </svg>
+      );
+    }
+
+    /* ── NavBar ──────────────────────────────────────────────────────── */
+    function NavBar({ wa }) {
+      const [scrolled, setScrolled] = useState(false);
+      useEffect(() => {
+        const fn = () => setScrolled(window.scrollY > 10);
+        window.addEventListener('scroll', fn, { passive: true });
+        return () => window.removeEventListener('scroll', fn);
+      }, []);
+      return (
+        <nav className={`navbar${scrolled ? ' scrolled' : ''}`}>
+          <div className="nav-inner">
+            <a href="#" className="nav-brand">
+              <LogoIcon color="#4DA6FF" size={26} />
+              <span>Alvorada</span>
+            </a>
+            <ul className="nav-links">
+              <li><a href="#solucao">Como funciona</a></li>
+              <li><a href="#imoveis">Imóveis</a></li>
+              <li><a href="#faq">Dúvidas</a></li>
+            </ul>
+            <a href={waUrl(wa, 'Olá, gostaria de falar com um especialista da Alvorada.')}
+              className="btn-nav" target="_blank" rel="noopener noreferrer">
+              Falar com especialista
+            </a>
+          </div>
+        </nav>
+      );
+    }
+
+    /* ── Hero Key Visual ─────────────────────────────────────────────── */
+    function HouseKeysSVG() {
+      return (
+        <svg width="130" height="108" viewBox="0 0 130 108" fill="none">
+          <path d="M65 10 L108 44 L108 96 L22 96 L22 44 Z"
+            fill="rgba(77,166,255,.10)" stroke="rgba(77,166,255,.40)" strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M65 6 L114 46 L16 46 Z"
+            fill="rgba(77,166,255,.15)" stroke="rgba(77,166,255,.40)" strokeWidth="2.5" strokeLinejoin="round" />
+          <rect x="50" y="64" width="30" height="32" rx="15"
+            fill="rgba(77,166,255,.15)" stroke="rgba(77,166,255,.35)" strokeWidth="1.5" />
+          <circle cx="94" cy="76" r="14" fill="white" stroke="#4DA6FF" strokeWidth="2.5" />
+          <circle cx="94" cy="76" r="7" fill="rgba(77,166,255,.2)" />
+          <circle cx="94" cy="76" r="3.5" fill="#4DA6FF" />
+          <rect x="104" y="73.5" width="20" height="5" rx="2.5" fill="#4DA6FF" />
+          <rect x="116" y="78.5" width="6" height="6" rx="1.5" fill="#4DA6FF" />
+          <rect x="108" y="78.5" width="6" height="5" rx="1.5" fill="#4DA6FF" />
+        </svg>
+      );
+    }
+
+    function HeroKeyVisual() {
+      return (
+        <div className="hkv">
+          <div className="hkv-blob" />
+          <div className="hkv-dot hkv-d1" />
+          <div className="hkv-dot hkv-d2" />
+          <div className="hkv-dot hkv-d3" />
+
+          <div className="hkv-card hkv-back">
+            <div className="hkv-row">
+              <div className="hkv-icon-wrap hkv-green">
+                <Ico name="check" size={13} />
+              </div>
+              <div>
+                <div className="hkv-clbl">Carta de crédito</div>
+                <div className="hkv-cval">Aprovada! R$ 165.000</div>
+              </div>
+            </div>
+            <div className="hkv-bar"><div className="hkv-bar-fill" /></div>
+            <div className="hkv-bar-txt">Processo 100% concluído</div>
+          </div>
+
+          <div className="hkv-card hkv-front">
+            <div className="hkv-illus"><HouseKeysSVG /></div>
+            <div className="hkv-badge">Parabéns!</div>
+            <div className="hkv-ctitle">Chaves entregues</div>
+            <div className="hkv-caddr"><Ico name="pin" size={11} /> Residencial Aurora, JP</div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ── Hero ────────────────────────────────────────────────────────── */
+    function HeroSection({ wa, ctaLabel }) {
+      return (
+        <section className="hero-sec" id="hero">
+          <div className="container">
+            <div className="hero-grid">
+              <div className="hero-left">
+                <div className="hero-badge reveal">Minha Casa Minha Vida</div>
+                <h1 className="hero-h1 reveal d1">
+                  A sua casa própria pode custar{' '}
+                  <span className="hero-accent">menos que o seu aluguel</span>
+                </h1>
+                <p className="hero-sub reveal d2">
+                  A Alvorada ajuda você a sair do aluguel, conquistar o seu imóvel com entrada zero ou mínima — e cuida de toda a burocracia pra você.
+                </p>
+                <div className="hero-ctas reveal d3">
+                  <a href={waUrl(wa, 'Quero simular meu financiamento gratuitamente.')}
+                    className="btn-p lg" target="_blank" rel="noopener noreferrer">
+                    {ctaLabel} <Ico name="arrow" size={18} />
+                  </a>
+                  <a href="#imoveis" className="btn-ghost">Ver imóveis disponíveis</a>
+                </div>
+                <div className="hero-stats reveal d4">
+                  <div className="hero-stat">
+                    <span className="hs-val">R$ 2.150</span>
+                    <span className="hs-lbl">Renda mínima</span>
+                  </div>
+                  <div className="hero-stat-div" />
+                  <div className="hero-stat">
+                    <span className="hs-val">R$ 0</span>
+                    <span className="hs-lbl">Entrada</span>
+                  </div>
+                  <div className="hero-stat-div" />
+                  <div className="hero-stat">
+                    <span className="hs-val">100%</span>
+                    <span className="hs-lbl">Gratuito</span>
+                  </div>
+                </div>
+              </div>
+              <div className="hero-right reveal d2">
+                <div className="hero-visual">
+                  <HeroKeyVisual />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ── Opening / Hook ──────────────────────────────────────────────── */
+    function OpeningSection({ wa }) {
+      return (
+        <section id="abertura">
+          <div className="container">
+            <div className="opening-inner">
+              <p className="opening-q reveal">
+                Você já parou pra calcular quanto pagou de aluguel nos últimos 5 anos?
+              </p>
+              <p className="opening-text reveal d1">
+                Esse dinheiro foi embora. Não virou patrimônio. Não virou nada.<br />
+                <strong>A boa notícia:</strong> se você tem renda a partir de R$2.150, você já pode se qualificar pra comprar o seu imóvel — com parcela parecida com o que você paga hoje de aluguel. A Alvorada existe pra tornar isso real.
+              </p>
+              <div className="opening-pills reveal d2">
+                <div className="pill"><Ico name="check" size={15} /> Renda a partir de R$2.150</div>
+                <div className="pill"><Ico name="check" size={15} /> Entrada zero na maioria dos casos</div>
+                <div className="pill"><Ico name="check" size={15} /> Parcela similar ao aluguel</div>
+              </div>
+              <div style={{ textAlign: 'center', marginTop: '36px' }} className="reveal d3">
+                <a href={waUrl(wa, 'Quero simular meu financiamento gratuitamente.')}
+                  className="btn-p lg" target="_blank" rel="noopener noreferrer">
+                  Simular gratuitamente <Ico name="arrow" size={18} />
+                </a>
+                <p className="lgpd-note">Ao entrar em contato, você concorda com nossa <a href="#">Política de Privacidade</a> conforme a LGPD.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ── Pain ────────────────────────────────────────────────────────── */
+    const PAINS = [
+      '"Não tenho dinheiro pra dar de entrada."',
+      '"Acho que minha renda não é suficiente."',
+      '"Financiamento é muito caro, prefiro continuar no aluguel."',
+      '"Não sei nem por onde começar."',
+      '"Parece complicado demais, vou deixar pra depois."'
+    ];
+
+    function PainSection() {
+      return (
+        <section className="pain-sec" id="dores">
+          <div className="container">
+            <div className="section-header">
+              <div className="sec-label reveal">Você se identifica?</div>
+              <h2 className="sec-title reveal d1">Você já pensou em comprar um imóvel<br />— mas travou antes de começar?</h2>
+            </div>
+            <div className="pain-grid">
+              {PAINS.map((p, i) => (
+                <div key={i} className={`pain-card reveal d${i % 4 + 1}`}>{p}</div>
+              ))}
+            </div>
+            <p className="pain-close reveal">
+              Se você se identificou com <strong>pelo menos um</strong> desses pensamentos, esse site foi feito pra você.
+            </p>
+          </div>
+        </section>
+      );
+    }
+
+    /* ── Solution ────────────────────────────────────────────────────── */
+    function SolutionSection({ wa }) {
+      return (
+        <section id="solucao">
+          <div className="container">
+            <div className="solution-grid">
+              <div className="reveal">
+                <div className="sec-label" style={{ marginBottom: '16px' }}>A solução</div>
+                <h2 className="solution-title">O Programa Minha Casa Minha Vida mudou tudo isso.</h2>
+                <div className="solution-block">
+                  <p>Para famílias com renda de até R$2.800, o governo oferece <strong>subsídio direto</strong> — parte do valor do imóvel é bancada pelo governo, não por você. Parcelas menores, entrada reduzida ou zero.</p>
+                </div>
+                <div className="solution-block">
+                  <p>Para quem tem renda acima disso, o MCMV ainda oferece <strong>taxas reduzidas e prazos mais longos</strong> — melhores que o mercado tradicional.</p>
+                </div>
+                <div className="solution-block">
+                  <p>A Alvorada é especialista nesse caminho. Analisamos o seu perfil, buscamos o melhor imóvel e conduzimos todo o processo de aprovação — <strong>do início ao fim</strong>.</p>
+                </div>
+                <a href={waUrl(wa, 'Quero dar o primeiro passo com a Alvorada.')}
+                  className="btn-p" style={{ marginTop: '28px' }} target="_blank" rel="noopener noreferrer">
+                  Dar o primeiro passo <Ico name="arrow" size={16} />
+                </a>
+              </div>
+              <div className="solution-vis reveal d2">
+                <div className="mcmv-tier">
+                  <div className="tier-lbl">Faixa 1 — Subsídio direto</div>
+                  <div className="tier-title">Renda familiar até R$2.850</div>
+                  <div className="tier-desc">Governo banca parte do imóvel. Parcelas menores, entrada reduzida ou zero. Receba até 55 Mil de Subsídio do Governo.</div>
+                </div>
+                <div className="mcmv-tier green">
+                  <div className="tier-lbl green">FAIXA 2 E 4 — TAXAS ESPECIAIS</div>
+                  <div className="tier-title">Renda familiar até R$13.000</div>
+                  <div className="tier-desc">Sem subsídio, mas com taxas e condições melhores que o mercado tradicional.</div>
+                </div>
+                <div className="alv-checklist">
+                  <div className="alv-checklist-lbl">A Alvorada cuida de tudo</div>
+                  {['Análise gratuita do seu perfil', 'Busca dos melhores imóveis', 'Documentação completa', 'Aprovação da carta de crédito'].map((item, i) => (
+                    <div key={i} className="alv-check-item">
+                      <span style={{ color: 'var(--blue)' }}><Ico name="check" size={15} /></span>
+                      {item}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ── Steps / Board Game Trail ────────────────────────────────────── */
+    const STEPS_DATA = [
+      { n:'01', icon:'wa',     title:'Você dá o primeiro passo',         body:'Entre em contato pelo WhatsApp. Sem formulário, sem burocracia — só uma conversa pra entender o que você precisa.' },
+      { n:'02', icon:'search', title:'Solicitamos sua carta de crédito',  body:'Analisamos seu perfil e solicitamos a carta com o melhor valor possível dentro das condições do MCMV.' },
+      { n:'03', icon:'home',   title:'Encontramos o imóvel certo',        body:'Com a carta em mãos, selecionamos imóveis que se encaixam no seu perfil. Você vê só o que faz sentido pra você.' },
+      { n:'04', icon:'shield', title:'Cuidamos de toda a burocracia',     body:'Formulários, documentação, exigências da Caixa — tudo isso fica com a gente. É pra isso que a Alvorada existe.' },
+      { n:'05', icon:'chat',   title:'Estamos com você na Caixa',         body:'Te acompanhamos em cada etapa dentro da Caixa Econômica. Nenhuma dúvida fica sem resposta, nenhum passo é dado sozinho.' },
+      { n:'06', icon:'star',   title:'Assinatura do contrato',            body:'Chegou a hora de tornar oficial. A Alvorada revisa tudo e garante que você assine com segurança e tranquilidade.' },
+    ];
+
+    function StepKeyIcon() {
+      return (
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <circle cx="17" cy="24" r="10" stroke="white" strokeWidth="2.5" fill="none" />
+          <circle cx="17" cy="24" r="5" fill="rgba(255,255,255,.25)" />
+          <circle cx="17" cy="24" r="2.5" fill="white" />
+          <rect x="25" y="22" width="16" height="4" rx="2" fill="white" />
+          <rect x="34" y="26" width="5" height="5" rx="1.5" fill="white" />
+          <rect x="27.5" y="26" width="5" height="4" rx="1.5" fill="white" />
+        </svg>
+      );
+    }
+
+    function StepsSection({ wa }) {
+      return (
+        <section className="steps-sec" id="passos">
+          <div className="container">
+            <div className="section-header">
+              <div className="sec-label reveal">Como funciona</div>
+              <h2 className="sec-title reveal d1">7 Passos para o Sonho da Casa Própria</h2>
+              <p className="sec-sub reveal d2">A gente não some depois que você entra em contato. A Alvorada caminha com você em cada etapa — do início até a chave na mão.</p>
+            </div>
+            <div className="steps-board reveal">
+              {STEPS_DATA.map((s, i) => (
+                <div key={s.n} className={`step-tile step-tile-${i + 1}`}>
+                  <div className="step-n">{s.n}</div>
+                  <div className="step-icon-wrap">
+                    {s.icon === 'wa'
+                      ? <WaIco size={18} style={{ color: 'var(--blue)' }} />
+                      : <Ico name={s.icon} size={18} />}
+                  </div>
+                  <div className="step-title">{s.title}</div>
+                  <div className="step-body">{s.body}</div>
+                </div>
+              ))}
+
+              <div className="step-tile step-tile-7 step-goal">
+                <div className="step-goal-inner">
+                  <div className="step-n step-n-goal">07</div>
+                  <StepKeyIcon />
+                  <div className="step-goal-title">Sonho realizado</div>
+                  <div className="step-goal-body">A chave é sua. O endereço é seu. O patrimônio é seu.</div>
+                  <div className="step-goal-note">Sete etapas. Um especialista do seu lado em cada uma delas.</div>
+                  <a href={waUrl(wa, 'Quero dar o primeiro passo rumo à minha casa própria!')}
+                    className="step-goal-btn" target="_blank" rel="noopener noreferrer">
+                    Começar agora <Ico name="arrow" size={16} />
+                  </a>
+                </div>
+              </div>
+
+              <div className="step-conn step-conn-12"><div className="sc-arrow sc-right" /></div>
+              <div className="step-conn step-conn-23"><div className="sc-arrow sc-right" /></div>
+              <div className="step-conn step-conn-34"><div className="sc-arrow sc-down" /></div>
+              <div className="step-conn step-conn-45"><div className="sc-arrow sc-left" /></div>
+              <div className="step-conn step-conn-56"><div className="sc-arrow sc-left" /></div>
+              <div className="step-conn step-conn-67"><div className="sc-arrow sc-down" /></div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ── Benefits ────────────────────────────────────────────────────── */
+    function BenefitsSection() {
+      return (
+        <section className="benefits-sec" id="beneficios">
+          <div className="container">
+            <div className="section-header">
+              <div className="sec-label reveal">Por que a Alvorada</div>
+              <h2 className="sec-title reveal d1">Tudo que você precisa pra realizar o sonho da casa própria</h2>
+              <p className="sec-sub reveal d2">Sem burocracia, sem custo, sem enrolação.</p>
+            </div>
+            <div className="benefits-grid">
+              {LP_DATA.benefits.map((b, i) => (
+                <div key={i} className={`ben-card reveal d${i % 3 + 1}`}>
+                  <div className="ben-icon"><Ico name={b.icon} size={22} /></div>
+                  <div className="ben-title">{b.title}</div>
+                  <div className="ben-desc">{b.desc}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ── Social Proof ────────────────────────────────────────────────── */
+    function SocialProofSection() {
+      const stats = [
+        { num: '[X]+', lbl: 'Famílias atendidas' },
+        { num: '100%', lbl: 'Consultoria gratuita' },
+        { num: 'R$ 0', lbl: 'Custo pra você' }
+      ];
+      const testis = [
+        { focus: 'resultado', hint: 'ex: "Achei que não ia conseguir financiar, mas a Alvorada aprovou minha carta em poucas semanas."' },
+        { focus: 'entrada zero', hint: 'ex: "Não tinha nada guardado e consegui a minha casa sem pagar entrada."' },
+        { focus: 'facilidade', hint: 'ex: "Eles cuidaram de tudo. Eu só assinei os documentos."' }
+      ];
+      return (
+        <section className="social-sec" id="prova">
+          <div className="container">
+            <div className="section-header">
+              <div className="sec-label reveal" style={{ background: 'rgba(77,166,255,.14)', color: 'var(--blue)', border: '1px solid rgba(77,166,255,.25)' }}>
+                Resultados reais
+              </div>
+              <h2 className="sec-title reveal d1" style={{ color: 'white' }}>Famílias que realizaram o sonho da casa própria</h2>
+            </div>
+            <div className="social-stats reveal">
+              {stats.map((s, i) => (
+                <div key={i}>
+                  <div className="stat-num">{s.num}</div>
+                  <div className="stat-lbl">{s.lbl}</div>
+                </div>
+              ))}
+            </div>
+            <div className="testis-grid">
+              {testis.map((t, i) => (
+                <div key={i} className={`testi-card reveal d${i + 1}`}>
+                  <div className="testi-ph">
+                    <div className="testi-ph-label">Depoimento — foco: {t.focus}</div>
+                    <div>{t.hint}</div>
+                    <div style={{ fontSize: '11px', color: 'rgba(255,255,255,.2)', marginTop: '6px' }}>
+                      Coletar nos primeiros atendimentos
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ── Properties ──────────────────────────────────────────────────── */
+    function PropertiesSection({ wa }) {
+      const [showAll, setShowAll] = useState(false);
+      const visible = showAll ? LP_DATA.properties : LP_DATA.properties.slice(0, 3);
+      const handleMore = () => {
+        setShowAll(true);
+        setTimeout(() => {
+          document.querySelectorAll('.reveal:not(.visible)').forEach((el) => el.classList.add('visible'));
+        }, 60);
+      };
+      return (
+        <section id="imoveis">
+          <div className="container">
+            <div className="section-header">
+              <div className="sec-label reveal">Portfólio</div>
+              <h2 className="sec-title reveal d1">Imóveis selecionados pro seu perfil</h2>
+              <p className="sec-sub reveal d2">Estoque limitado. Condições sujeitas a disponibilidade.</p>
+            </div>
+            <div className="props-grid">
+              {visible.map((p, i) => (
+                <div key={p.id} className={`prop-card reveal d${i + 1}`}>
+                  <div style={{ position: 'relative' }}>
+                    <div className="prop-img" style={{ background: p.grad }}>
+                      <svg width="60" height="60" viewBox="0 0 24 24" fill="none"
+                        stroke="rgba(255,255,255,.22)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                        <polyline points="9 22 9 12 15 12 15 22" />
+                      </svg>
+                    </div>
+                    <div className="prop-badges">
+                      <span className="prop-badge">MCMV</span>
+                      {p.zero && <span className="prop-badge green">ENTRADA ZERO</span>}
+                    </div>
+                  </div>
+                  <div className="prop-body">
+                    <div className="prop-name">{p.name}</div>
+                    <div className="prop-loc"><Ico name="pin" size={12} /> {p.hood} • {p.city}</div>
+                    <div className="prop-specs">
+                      <span className="prop-spec"><Ico name="bed" size={13} /> {p.beds} quartos</span>
+                      {p.suite && <span className="prop-spec"><Ico name="check" size={12} /> Suíte</span>}
+                      {p.balcony && <span className="prop-spec"><Ico name="check" size={12} /> Varanda</span>}
+                    </div>
+                    <div className="prop-foot">
+                      <span className="prop-price">{p.price}</span>
+                      <a href={waUrl(wa, `Olá, tenho interesse no ${p.name}.`)}
+                        className="prop-cta" target="_blank" rel="noopener noreferrer">
+                        Tenho interesse <WaIco size={14} />
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="props-more">
+              {!showAll && (
+                <button className="btn-o" onClick={handleMore}>
+                  Ver mais imóveis <Ico name="chevron" size={16} />
+                </button>
+              )}
+            </div>
+            <p className="lgpd-note">Ao entrar em contato, você concorda com nossa <a href="#">Política de Privacidade</a> conforme a LGPD.</p>
+          </div>
+        </section>
+      );
+    }
+
+    /* ── Objections ──────────────────────────────────────────────────── */
+    function ObjectionsSection() {
+      const [open, setOpen] = useState(null);
+      return (
+        <section className="obj-sec" id="objecoes">
+          <div className="container">
+            <div className="section-header">
+              <div className="sec-label reveal">Dúvidas comuns</div>
+              <h2 className="sec-title reveal d1">Você não está sozinho nessa dúvida</h2>
+              <p className="sec-sub reveal d2">Respondemos as objeções mais comuns — com transparência.</p>
+            </div>
+            <div className="obj-list">
+              {LP_DATA.objections.map((item, i) => (
+                <div key={i} className={`obj-item${open === i ? ' open' : ''}`}>
+                  <div className="obj-header" onClick={() => setOpen(open === i ? null : i)}>
+                    <span className="obj-tag">Objeção {i + 1}</span>
+                    <span className="obj-q">{item.q}</span>
+                    <Ico name="chevron" size={20} className="obj-chev" />
+                  </div>
+                  <div className="obj-body">
+                    <div className="obj-body-in">{item.a}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ── Guarantee ───────────────────────────────────────────────────── */
+    function GuaranteeSection({ wa }) {
+      return (
+        <section className="guar-sec" id="garantia">
+          <div className="container">
+            <div className="guar-badge reveal">
+              <Ico name="shield" size={15} /> Garantia Alvorada
+            </div>
+            <h2 className="guar-title reveal d1">Nosso serviço é 100% gratuito pra você.</h2>
+            <p className="guar-text reveal d2">
+              Você não paga nada pela simulação, pela análise de perfil, nem pelo acompanhamento até a aprovação. Se não encontrarmos um caminho viável, te dizemos isso com clareza — sem enrolação e sem custo algum.
+            </p>
+            <a href={waUrl(wa, 'Quero começar minha análise gratuita com a Alvorada.')}
+              className="btn-guar reveal d3" target="_blank" rel="noopener noreferrer">
+              Começar análise gratuita <Ico name="arrow" size={18} />
+            </a>
+          </div>
+        </section>
+      );
+    }
+
+    /* ── Urgency ─────────────────────────────────────────────────────── */
+    function UrgencyBanner({ wa }) {
+      return (
+        <div className="urgency">
+          <strong>Estoque limitado:</strong> Os imóveis com entrada zero saem rápido.{' '}
+          <a href={waUrl(wa, 'Quero simular antes que as unidades acabem.')} target="_blank" rel="noopener noreferrer">
+            Simule agora →
+          </a>
+        </div>
+      );
+    }
+
+    /* ── FAQ ─────────────────────────────────────────────────────────── */
+    function FAQSection() {
+      const [open, setOpen] = useState(null);
+      return (
+        <section id="faq">
+          <div className="container">
+            <div className="section-header">
+              <div className="sec-label reveal">Perguntas frequentes</div>
+              <h2 className="sec-title reveal d1">Tire suas dúvidas</h2>
+              <p className="sec-sub reveal d2">Respondemos o que mais aparece — de forma clara e direta.</p>
+            </div>
+            <div className="faq-list">
+              {LP_DATA.faq.map((item, i) => (
+                <div key={i} className={`faq-item${open === i ? ' open' : ''}`}>
+                  <div className="faq-header" onClick={() => setOpen(open === i ? null : i)}>
+                    <span className="faq-q">{item.q}</span>
+                    <Ico name="chevron" size={20} className="faq-chev" />
+                  </div>
+                  <div className="faq-body">
+                    <div className="faq-body-in">{item.a}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ── Final CTA ───────────────────────────────────────────────────── */
+    function FinalCTASection({ wa }) {
+      return (
+        <section className="final-sec" id="contato">
+          <div className="container">
+            <h2 className="final-title reveal">
+              Não deixa mais um mês passar<br />
+              <span>pagando aluguel pra outra pessoa.</span>
+            </h2>
+            <p className="final-sub reveal d1">
+              A Alvorada está pronta pra te mostrar que isso é possível — do jeito que cabe no seu bolso.
+            </p>
+            <div style={{ textAlign: 'center' }} className="reveal d2">
+              <a href={waUrl(wa, 'Quero realizar o sonho da casa própria com a Alvorada.')}
+                className="btn-p lg" target="_blank" rel="noopener noreferrer">
+                Quero realizar o sonho da casa própria <WaIco size={20} />
+              </a>
+            </div>
+            <div className="final-pills reveal d3">
+              <span><Ico name="check" size={13} /> Atendimento gratuito</span>
+              <span><Ico name="check" size={13} /> Sem burocracia</span>
+              <span><Ico name="check" size={13} /> Sem compromisso</span>
+            </div>
+            <div className="ps-block reveal d4">
+              <div className="ps-lbl">PS</div>
+              <p className="ps-text">
+                O maior arrependimento de quem financia é ter esperado tanto tempo. As famílias que a Alvorada atendeu não tinham certeza se iam conseguir — mas deram o primeiro passo. E hoje estão na casa delas. O seu passo começa aqui.
+              </p>
+            </div>
+            <p className="lgpd-note" style={{ color: 'rgba(255,255,255,.28)', marginTop: '28px' }}>
+              Ao entrar em contato, você concorda com nossa <a href="#">Política de Privacidade</a> e com o tratamento dos seus dados conforme a LGPD.
+            </p>
+          </div>
+        </section>
+      );
+    }
+
+    /* ── Footer ──────────────────────────────────────────────────────── */
+    function Footer() {
+      return (
+        <footer className="footer">
+          <div className="footer-inner">
+            <a href="#" className="footer-brand">
+              <LogoIcon color="white" size={24} />
+              Alvorada
+            </a>
+            <div className="footer-lgpd">
+              Ao entrar em contato, você concorda com nossa{' '}
+              <a href="#">Política de Privacidade</a>{' '}
+              e com o tratamento dos seus dados conforme a LGPD.{' '}
+              © {new Date().getFullYear()} Alvorada Imobiliária. Todos os direitos reservados.
+            </div>
+            <div className="footer-links">
+              <a href="#solucao">Como funciona</a>
+              <a href="#imoveis">Imóveis</a>
+              <a href="#faq">FAQ</a>
+              <a href="#">Privacidade</a>
+            </div>
+          </div>
+        </footer>
+      );
+    }
+
+    /* ── Floating WA ─────────────────────────────────────────────────── */
+    function FloatingWA({ wa }) {
+      return (
+        <div className="floating-wa">
+          <a href={waUrl(wa, 'Olá! Gostaria de falar com um especialista da Alvorada.')}
+            target="_blank" rel="noopener noreferrer" title="Falar no WhatsApp">
+            <WaIco size={26} style={{ color: 'white' }} />
+          </a>
+        </div>
+      );
+    }
+
+    /* ── Tweaks Panel (Alvorada) ─────────────────────────────────────── */
+    function AlvoradaTweaks({ t, setTweak, show }) {
+      if (!show) return null;
+      return (
+        <TweaksPanel title="Alvorada — Ajustes">
+          <TweakSection title="Contato">
+            <TweakText label="WhatsApp (só números, com DDI)" value={t.whatsapp}
+              onChange={(v) => setTweak('whatsapp', v)} placeholder="5511999999999" />
+          </TweakSection>
+          <TweakSection title="Conteúdo">
+            <TweakText label="Texto do CTA principal" value={t.ctaLabel}
+              onChange={(v) => setTweak('ctaLabel', v)} />
+            <TweakToggle label="Banner de urgência" value={t.showUrgency}
+              onChange={(v) => setTweak('showUrgency', v)} />
+          </TweakSection>
+          <TweakSection title="Cor da marca">
+            <TweakColor label="Cor primária" value={t.primaryColor}
+              options={['#4DA6FF', '#2563EB', '#16A34A', '#7C3AED']}
+              onChange={(v) => setTweak('primaryColor', v)} />
+          </TweakSection>
+        </TweaksPanel>
+      );
+    }
+
+    /* ── App ─────────────────────────────────────────────────────────── */
+    function App() {
+      const { t, setTweak, show } = useTweaks();
+      useScrollReveal();
+
+      useEffect(() => {
+        let s = document.getElementById('alv-color');
+        if (!s) { s = document.createElement('style'); s.id = 'alv-color'; document.head.appendChild(s); }
+        s.textContent = `:root { --blue: ${t.primaryColor}; --blue-dk: color-mix(in srgb, ${t.primaryColor} 78%, #000 22%); --blue-deep: color-mix(in srgb, ${t.primaryColor} 65%, #000 35%); --blue-tint: color-mix(in srgb, ${t.primaryColor} 12%, #fff 88%); --blue-mid: color-mix(in srgb, ${t.primaryColor} 30%, #fff 70%); }`;
+      }, [t.primaryColor]);
+
+      return (
+        <React.Fragment>
+          <NavBar wa={t.whatsapp} />
+          <HeroSection wa={t.whatsapp} ctaLabel={t.ctaLabel} />
+          {t.showUrgency && <UrgencyBanner wa={t.whatsapp} />}
+          <OpeningSection wa={t.whatsapp} />
+          <PainSection />
+          <SolutionSection wa={t.whatsapp} />
+          <StepsSection wa={t.whatsapp} />
+          <BenefitsSection />
+          <SocialProofSection />
+          <PropertiesSection wa={t.whatsapp} />
+          <ObjectionsSection />
+          <GuaranteeSection wa={t.whatsapp} />
+          <FAQSection />
+          <FinalCTASection wa={t.whatsapp} />
+          <Footer />
+          <FloatingWA wa={t.whatsapp} />
+          <AlvoradaTweaks t={t} setTweak={setTweak} show={show} />
+        </React.Fragment>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
