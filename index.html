@@ -51,8 +51,9 @@
                  background: var(--blue-tint); padding: 5px 14px;
                  border-radius: var(--r-f); margin-bottom: 14px; }
     .sec-title { font-size: clamp(28px, 3.5vw, 48px); font-weight: 800; line-height: 1.15;
-                 color: var(--dark); margin-bottom: 14px; text-wrap: pretty; }
-    .sec-sub { font-size: 18px; color: var(--gray); max-width: 560px; margin: 0 auto; line-height: 1.75; }
+                 color: var(--dark); margin-bottom: 10px; text-wrap: pretty; }
+    .sec-sub { font-size: 14px; font-weight: 400; color: var(--gray-lt); max-width: 520px;
+               margin: 0 auto; line-height: 1.65; }
 
     /* ── Buttons ─────────────────────────────────────────────────────── */
     .btn-p { display: inline-flex; align-items: center; gap: 8px; background: var(--blue);
@@ -102,9 +103,10 @@
                   background: var(--blue-tint); border: 1px solid var(--blue-mid);
                   padding: 6px 16px; border-radius: var(--r-f); margin-bottom: 22px; }
     .hero-h1 { font-size: clamp(34px, 4.5vw, 60px); font-weight: 800; line-height: 1.1;
-               color: var(--dark); margin-bottom: 20px; letter-spacing: -.02em; }
+               color: var(--dark); margin-bottom: 20px; letter-spacing: -.02em;
+               text-wrap: balance; }
     .hero-accent { color: var(--blue); }
-    .hero-sub { font-size: 18px; line-height: 1.75; color: var(--gray);
+    .hero-sub { font-size: 15px; line-height: 1.7; color: var(--gray-lt);
                 margin-bottom: 36px; max-width: 500px; }
     .hero-ctas { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
     .btn-ghost { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font);
@@ -154,9 +156,9 @@
 
     /* ── Opening ─────────────────────────────────────────────────────── */
     .opening-inner { max-width: 740px; margin: 0 auto; text-align: center; }
-    .opening-q { font-size: clamp(22px, 3vw, 32px); font-weight: 800; color: var(--dark);
-                 line-height: 1.3; margin-bottom: 24px; }
-    .opening-text { font-size: 18px; line-height: 1.8; color: var(--gray); margin-bottom: 32px; }
+    .opening-q { font-size: clamp(18px, 3vw, 32px); font-weight: 800; color: var(--dark);
+                 line-height: 1.3; margin-bottom: 20px; text-wrap: balance; }
+    .opening-text { font-size: 15px; line-height: 1.75; color: var(--gray-lt); margin-bottom: 32px; }
     .opening-text strong { color: var(--dark); font-weight: 700; }
     .opening-pills { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
     .pill { display: flex; align-items: center; gap: 7px; background: var(--blue-tint);
@@ -178,7 +180,7 @@
     .solution-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
     .solution-title { font-size: clamp(24px, 3vw, 36px); font-weight: 800; line-height: 1.2;
                       color: var(--dark); margin-bottom: 22px; }
-    .solution-block { margin-bottom: 18px; font-size: 16px; color: var(--gray); line-height: 1.8; }
+    .solution-block { margin-bottom: 18px; font-size: 14px; color: var(--gray-lt); line-height: 1.75; }
     .solution-block strong { color: var(--dark); font-weight: 700; }
     .solution-vis { display: flex; flex-direction: column; gap: 16px;
                     background: linear-gradient(135deg, var(--blue-tint) 0%, #d5e9ff 100%);
@@ -448,8 +450,8 @@
       .hero-badge { margin-bottom: 10px; }
       .hero-h1 { margin-bottom: 12px; }
       .hero-sub { font-size: 15px; line-height: 1.6; margin-bottom: 20px; }
-      /* Botão numa linha só */
-      .hero-ctas .btn-p.lg { font-size: 15px; padding: 14px 24px; white-space: nowrap; }
+      /* Botões numa linha só */
+      .hero-ctas .btn-p.lg, .final-sec .btn-p.lg { font-size: 15px; padding: 14px 24px; white-space: nowrap; }
       /* Stats */
       .hero-stats { gap: 14px; padding-top: 18px; }
       .hs-val { font-size: 17px; }
@@ -463,7 +465,7 @@
 
   <script>
     const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
-      "whatsapp": "5511999999999",
+      "whatsapp": "558393992363",
       "showUrgency": true,
       "ctaLabel": "Simular gratuitamente",
       "primaryColor": "#4DA6FF"
@@ -490,7 +492,7 @@
       ],
       faq: [
         { q:"Preciso ter o nome limpo pra financiar?", a:"Sim. Para aprovar o financiamento pelo MCMV é necessário estar com o nome limpo. Se você tem restrições no CPF, a Alvorada pode te orientar sobre os próximos passos pra regularizar sua situação e voltar a financiar assim que estiver apto." },
-        { q:"Qual a renda mínima pra participar do Minha Casa Minha Vida?", a:"A renda mínima é de R$2.150. Para famílias com renda até R$2.800, o governo oferece subsídio direto — parte do imóvel é bancada pelo programa. Para rendas acima disso e até R$13.000, o MCMV ainda oferece taxas e condições melhores que o mercado tradicional, sem subsídio." },
+        { q:"Qual a renda mínima pra participar do Minha Casa Minha Vida?", a:"A renda mínima é de R$2.150. Para famílias com renda até R$3.200, o governo oferece subsídio direto — parte do imóvel é bancada pelo programa. Para rendas acima disso e até R$13.000, o MCMV ainda oferece taxas e condições melhores que o mercado tradicional, sem subsídio." },
         { q:"Preciso ter dinheiro guardado pra dar entrada?", a:"Na maioria dos imóveis que trabalhamos, a entrada é zero ou muito baixa. A Alvorada busca as opções que melhor se encaixam no seu perfil financeiro." },
         { q:"Como funciona o processo depois que entro em contato?", a:"Um especialista da Alvorada faz uma análise gratuita do seu perfil, apresenta os imóveis disponíveis e conduz todo o processo de documentação e aprovação do financiamento." },
         { q:"Quanto tempo leva pra aprovar o financiamento?", a:"O prazo varia de acordo com cada banco e perfil. A Alvorada trabalha pra acelerar esse processo e te mantém informado em cada etapa." },
@@ -499,6 +501,23 @@
       ]
     };
   </script>
+  <!-- Meta Pixel Code -->
+  <script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '2166361114159341');
+  fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none"
+  src="https://www.facebook.com/tr?id=2166361114159341&ev=PageView&noscript=1"
+  /></noscript>
+  <!-- End Meta Pixel Code -->
 </head>
 <body>
   <div id="root"></div>
@@ -863,7 +882,7 @@
                   <span className="hero-accent">menos que o seu aluguel</span>
                 </h1>
                 <p className="hero-sub reveal d2">
-                  A Alvorada ajuda você a sair do aluguel, conquistar o seu imóvel com entrada zero ou mínima — e cuida de toda a burocracia pra você.
+                  Nós te ajudamos a sair do aluguel, conquistar o seu imóvel com entrada zero — e cuidamos de toda a burocracia pra você.
                 </p>
                 <div className="hero-ctas reveal d3">
                   <a href={waUrl(wa, 'Quero simular meu financiamento gratuitamente.')}
@@ -971,7 +990,7 @@
                 <div className="sec-label" style={{ marginBottom: '16px' }}>A solução</div>
                 <h2 className="solution-title">O Programa Minha Casa Minha Vida mudou tudo isso.</h2>
                 <div className="solution-block">
-                  <p>Para famílias com renda de até R$2.800, o governo oferece <strong>subsídio direto</strong> — parte do valor do imóvel é bancada pelo governo, não por você. Parcelas menores, entrada reduzida ou zero.</p>
+                  <p>Para famílias com renda de até R$3.200, o governo oferece <strong>subsídio direto</strong> — parte do valor do imóvel é bancada pelo governo, não por você. Parcelas menores, entrada reduzida ou zero.</p>
                 </div>
                 <div className="solution-block">
                   <p>Para quem tem renda acima disso, o MCMV ainda oferece <strong>taxas reduzidas e prazos mais longos</strong> — melhores que o mercado tradicional.</p>
@@ -987,7 +1006,7 @@
               <div className="solution-vis reveal d2">
                 <div className="mcmv-tier">
                   <div className="tier-lbl">Faixa 1 — Subsídio direto</div>
-                  <div className="tier-title">Renda familiar até R$2.850</div>
+                  <div className="tier-title">Renda familiar até R$3.200</div>
                   <div className="tier-desc">Governo banca parte do imóvel. Parcelas menores, entrada reduzida ou zero. Receba até 55 Mil de Subsídio do Governo.</div>
                 </div>
                 <div className="mcmv-tier green">
@@ -1110,8 +1129,8 @@
     /* ── Social Proof ────────────────────────────────────────────────── */
     function SocialProofSection() {
       const stats = [
-        { num: '[X]+', lbl: 'Famílias atendidas' },
-        { num: '100%', lbl: 'Consultoria gratuita' },
+        { num: '52+', lbl: 'Famílias atendidas' },
+        { num: '100%', lbl: 'Análise de Crédito Gratuita' },
         { num: 'R$ 0', lbl: 'Custo pra você' }
       ];
       const testis = [
@@ -1136,19 +1155,7 @@
                 </div>
               ))}
             </div>
-            <div className="testis-grid">
-              {testis.map((t, i) => (
-                <div key={i} className={`testi-card reveal d${i + 1}`}>
-                  <div className="testi-ph">
-                    <div className="testi-ph-label">Depoimento — foco: {t.focus}</div>
-                    <div>{t.hint}</div>
-                    <div style={{ fontSize: '11px', color: 'rgba(255,255,255,.2)', marginTop: '6px' }}>
-                      Coletar nos primeiros atendimentos
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            {/* DEPOIMENTOS TEMPORARIAMENTE OCULTOS — reativar quando houver depoimentos reais */}
           </div>
         </section>
       );
@@ -1327,7 +1334,7 @@
             <div style={{ textAlign: 'center' }} className="reveal d2">
               <a href={waUrl(wa, 'Quero realizar o sonho da casa própria com a Alvorada.')}
                 className="btn-p lg" target="_blank" rel="noopener noreferrer">
-                Quero realizar o sonho da casa própria <WaIco size={20} />
+                Quero minha casa própria <WaIco size={20} />
               </a>
             </div>
             <div className="final-pills reveal d3">
@@ -1394,7 +1401,7 @@
         <TweaksPanel title="Alvorada — Ajustes">
           <TweakSection title="Contato">
             <TweakText label="WhatsApp (só números, com DDI)" value={t.whatsapp}
-              onChange={(v) => setTweak('whatsapp', v)} placeholder="5511999999999" />
+              onChange={(v) => setTweak('whatsapp', v)} placeholder="558393992363" />
           </TweakSection>
           <TweakSection title="Conteúdo">
             <TweakText label="Texto do CTA principal" value={t.ctaLabel}
@@ -1433,7 +1440,8 @@
           <StepsSection wa={t.whatsapp} />
           <BenefitsSection />
           <SocialProofSection />
-          <PropertiesSection wa={t.whatsapp} />
+          {/* PORTFÓLIO TEMPORARIAMENTE OCULTO — reativar quando imóveis estiverem prontos */}
+          {/* <PropertiesSection wa={t.whatsapp} /> */}
           <ObjectionsSection />
           <GuaranteeSection wa={t.whatsapp} />
           <FAQSection />
