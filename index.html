@@ -706,6 +706,7 @@
     const { useState, useEffect } = React;
 
     const waUrl = (num, msg) => `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
+    const trackLead = () => { if (typeof fbq === 'function') fbq('track', 'Lead'); };
 
     function useScrollReveal() {
       useEffect(() => {
@@ -809,7 +810,7 @@
               <li><a href="#faq">Dúvidas</a></li>
             </ul>
             <a href={waUrl(wa, 'Olá, gostaria de falar com um especialista da Alvorada.')}
-              className="btn-nav" target="_blank" rel="noopener noreferrer">
+              className="btn-nav" target="_blank" rel="noopener noreferrer" onClick={trackLead}>
               Falar com especialista
             </a>
           </div>
@@ -886,7 +887,7 @@
                 </p>
                 <div className="hero-ctas reveal d3">
                   <a href={waUrl(wa, 'Quero simular meu financiamento gratuitamente.')}
-                    className="btn-p lg" target="_blank" rel="noopener noreferrer">
+                    className="btn-p lg" target="_blank" rel="noopener noreferrer" onClick={trackLead}>
                     {ctaLabel} <Ico name="arrow" size={18} />
                   </a>
                   <a href="#imoveis" className="btn-ghost">Ver imóveis disponíveis</a>
@@ -939,7 +940,7 @@
               </div>
               <div style={{ textAlign: 'center', marginTop: '36px' }} className="reveal d3">
                 <a href={waUrl(wa, 'Quero simular meu financiamento gratuitamente.')}
-                  className="btn-p lg" target="_blank" rel="noopener noreferrer">
+                  className="btn-p lg" target="_blank" rel="noopener noreferrer" onClick={trackLead}>
                   Simular gratuitamente <Ico name="arrow" size={18} />
                 </a>
                 <p className="lgpd-note">Ao entrar em contato, você concorda com nossa <a href="#">Política de Privacidade</a> conforme a LGPD.</p>
@@ -999,7 +1000,7 @@
                   <p>A Alvorada é especialista nesse caminho. Analisamos o seu perfil, buscamos o melhor imóvel e conduzimos todo o processo de aprovação — <strong>do início ao fim</strong>.</p>
                 </div>
                 <a href={waUrl(wa, 'Quero dar o primeiro passo com a Alvorada.')}
-                  className="btn-p" style={{ marginTop: '28px' }} target="_blank" rel="noopener noreferrer">
+                  className="btn-p" style={{ marginTop: '28px' }} target="_blank" rel="noopener noreferrer" onClick={trackLead}>
                   Dar o primeiro passo <Ico name="arrow" size={16} />
                 </a>
               </div>
@@ -1084,7 +1085,7 @@
                   <div className="step-goal-body">A chave é sua. O endereço é seu. O patrimônio é seu.</div>
                   <div className="step-goal-note">Sete etapas. Um especialista do seu lado em cada uma delas.</div>
                   <a href={waUrl(wa, 'Quero dar o primeiro passo rumo à minha casa própria!')}
-                    className="step-goal-btn" target="_blank" rel="noopener noreferrer">
+                    className="step-goal-btn" target="_blank" rel="noopener noreferrer" onClick={trackLead}>
                     Começar agora <Ico name="arrow" size={16} />
                   </a>
                 </div>
@@ -1270,7 +1271,7 @@
               Você não paga nada pela simulação, pela análise de perfil, nem pelo acompanhamento até a aprovação. Se não encontrarmos um caminho viável, te dizemos isso com clareza — sem enrolação e sem custo algum.
             </p>
             <a href={waUrl(wa, 'Quero começar minha análise gratuita com a Alvorada.')}
-              className="btn-guar reveal d3" target="_blank" rel="noopener noreferrer">
+              className="btn-guar reveal d3" target="_blank" rel="noopener noreferrer" onClick={trackLead}>
               Começar análise gratuita <Ico name="arrow" size={18} />
             </a>
           </div>
@@ -1283,7 +1284,7 @@
       return (
         <div className="urgency">
           <strong>Estoque limitado:</strong> Os imóveis com entrada zero saem rápido.{' '}
-          <a href={waUrl(wa, 'Quero simular antes que as unidades acabem.')} target="_blank" rel="noopener noreferrer">
+          <a href={waUrl(wa, 'Quero simular antes que as unidades acabem.')} target="_blank" rel="noopener noreferrer" onClick={trackLead}>
             Simule agora →
           </a>
         </div>
@@ -1333,7 +1334,7 @@
             </p>
             <div style={{ textAlign: 'center' }} className="reveal d2">
               <a href={waUrl(wa, 'Quero realizar o sonho da casa própria com a Alvorada.')}
-                className="btn-p lg" target="_blank" rel="noopener noreferrer">
+                className="btn-p lg" target="_blank" rel="noopener noreferrer" onClick={trackLead}>
                 Quero minha casa própria <WaIco size={20} />
               </a>
             </div>
@@ -1387,7 +1388,7 @@
       return (
         <div className="floating-wa">
           <a href={waUrl(wa, 'Olá! Gostaria de falar com um especialista da Alvorada.')}
-            target="_blank" rel="noopener noreferrer" title="Falar no WhatsApp">
+            target="_blank" rel="noopener noreferrer" title="Falar no WhatsApp" onClick={trackLead}>
             <WaIco size={26} style={{ color: 'white' }} />
           </a>
         </div>
