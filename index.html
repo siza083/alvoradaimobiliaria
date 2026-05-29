@@ -7,9 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
-  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
-  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -501,18 +500,37 @@
       ]
     };
   </script>
-  <!-- Meta Pixel Code -->
+  <!-- Meta Pixel Code (carregamento diferido após interação do usuário) -->
   <script>
-  !function(f,b,e,v,n,t,s)
-  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-  n.queue=[];t=b.createElement(e);t.async=!0;
-  t.src=v;s=b.getElementsByTagName(e)[0];
-  s.parentNode.insertBefore(t,s)}(window, document,'script',
-  'https://connect.facebook.net/en_US/fbevents.js');
-  fbq('init', '2166361114159341');
-  fbq('track', 'PageView');
+  // Cria fbq stub imediato: eventos disparados antes do load são enfileirados
+  // e executados quando o script real chegar — sem perda de rastreamento.
+  !function(f){
+    if(f.fbq)return;
+    var n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];
+  }(window);
+  fbq('init','2166361114159341');
+  fbq('track','PageView');
+
+  // Carrega o script real apenas após o primeiro evento de interação do usuário
+  // (scroll, clique ou toque) ou após 4 s — o que ocorrer primeiro.
+  // Isso retira o fbevents.js completamente do caminho crítico de renderização.
+  (function(){
+    var loaded = false;
+    function loadPixel(){
+      if(loaded) return;
+      loaded = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://connect.facebook.net/en_US/fbevents.js';
+      document.head.appendChild(s);
+    }
+    ['scroll','click','touchstart','keydown'].forEach(function(ev){
+      window.addEventListener(ev, loadPixel, { once: true, passive: true });
+    });
+    setTimeout(loadPixel, 4000);
+  })();
   </script>
   <noscript><img height="1" width="1" style="display:none"
   src="https://www.facebook.com/tr?id=2166361114159341&ev=PageView&noscript=1"
@@ -522,9 +540,10 @@
 <body>
   <div id="root"></div>
 
-  <script type="text/babel">
+  <script>
+    const h = React.createElement;
     /* ─────────────────────────────────────────────────────────────────────
-       tweaks-panel.jsx — inlined
+       tweaks-panel — inlined (JSX convertido para React.createElement)
     ───────────────────────────────────────────────────────────────────── */
     const __TWEAKS_STYLE = `
       .twk-panel{position:fixed;right:16px;bottom:16px;z-index:2147483646;width:280px;
@@ -625,41 +644,35 @@
       };
 
       if (!open) return null;
-      return (
-        <>
-          <style>{__TWEAKS_STYLE}</style>
-          <div ref={dragRef} className="twk-panel" style={{ right: offsetRef.current.x, bottom: offsetRef.current.y }}>
-            <div className="twk-hd" onMouseDown={onDragStart}>
-              <b>{title}</b>
-              <button className="twk-x" onMouseDown={(e) => e.stopPropagation()} onClick={dismiss}>✕</button>
-            </div>
-            <div className="twk-body">{children}</div>
-          </div>
-        </>
+      return h(React.Fragment, null,
+        h('style', null, __TWEAKS_STYLE),
+        h('div', { ref: dragRef, className: 'twk-panel', style: { right: offsetRef.current.x, bottom: offsetRef.current.y } },
+          h('div', { className: 'twk-hd', onMouseDown: onDragStart },
+            h('b', null, title),
+            h('button', { className: 'twk-x', onMouseDown: (e) => e.stopPropagation(), onClick: dismiss }, '✕')
+          ),
+          h('div', { className: 'twk-body' }, children)
+        )
       );
     }
 
     function TweakSection({ title, children }) {
-      return (<><div className="twk-sect">{title}</div>{children}</>);
+      return h(React.Fragment, null, h('div', { className: 'twk-sect' }, title), children);
     }
 
     function TweakText({ label, value, placeholder, onChange }) {
-      return (
-        <div className="twk-row">
-          <div className="twk-lbl"><span>{label}</span></div>
-          <input className="twk-field" type="text" value={value} placeholder={placeholder}
-                 onChange={(e) => onChange(e.target.value)} />
-        </div>
+      return h('div', { className: 'twk-row' },
+        h('div', { className: 'twk-lbl' }, h('span', null, label)),
+        h('input', { className: 'twk-field', type: 'text', value, placeholder, onChange: (e) => onChange(e.target.value) })
       );
     }
 
     function TweakToggle({ label, value, onChange }) {
-      return (
-        <div className="twk-row twk-row-h">
-          <div className="twk-lbl"><span>{label}</span></div>
-          <button type="button" className="twk-toggle" data-on={value ? '1' : '0'}
-                  onClick={() => onChange(!value)}><i /></button>
-        </div>
+      return h('div', { className: 'twk-row twk-row-h' },
+        h('div', { className: 'twk-lbl' }, h('span', null, label)),
+        h('button', { type: 'button', className: 'twk-toggle', 'data-on': value ? '1' : '0', onClick: () => onChange(!value) },
+          h('i', null)
+        )
       );
     }
 
@@ -674,29 +687,20 @@
         const r=(n>>16)&255,g=(n>>8)&255,b=n&255;
         return r*299+g*587+b*114>148000;
       };
-      return (
-        <div className="twk-row">
-          <div className="twk-lbl"><span>{label}</span></div>
-          <div className="twk-chips">
-            {options.map((o, i) => {
-              const colors = Array.isArray(o) ? o : [o];
-              const [hero] = colors;
-              const on = key(o) === cur;
-              return (
-                <button key={i} type="button" className="twk-chip" data-on={on ? '1' : '0'}
-                        style={{ background: hero }} onClick={() => onChange(o)}>
-                  {on && (
-                    <svg viewBox="0 0 14 14" aria-hidden="true">
-                      <path d="M3 7.2 5.8 10 11 4.2" fill="none" strokeWidth="2.2"
-                            strokeLinecap="round" strokeLinejoin="round"
-                            stroke={isLight(hero) ? 'rgba(0,0,0,.78)' : '#fff'} />
-                    </svg>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+      return h('div', { className: 'twk-row' },
+        h('div', { className: 'twk-lbl' }, h('span', null, label)),
+        h('div', { className: 'twk-chips' },
+          ...options.map((o, i) => {
+            const colors = Array.isArray(o) ? o : [o];
+            const [hero] = colors;
+            const on = key(o) === cur;
+            return h('button', { key: i, type: 'button', className: 'twk-chip', 'data-on': on ? '1' : '0', style: { background: hero }, onClick: () => onChange(o) },
+              on ? h('svg', { viewBox: '0 0 14 14', 'aria-hidden': 'true' },
+                h('path', { d: 'M3 7.2 5.8 10 11 4.2', fill: 'none', strokeWidth: '2.2', strokeLinecap: 'round', strokeLinejoin: 'round', stroke: isLight(hero) ? 'rgba(0,0,0,.78)' : '#fff' })
+              ) : null
+            );
+          })
+        )
       );
     }
 
@@ -744,48 +748,42 @@
 
     /* ── Icons ───────────────────────────────────────────────────────── */
     const PATHS = {
-      home: <path d="M3 12l9-9 9 9v9a1 1 0 01-1 1h-5v-5h-6v5H4a1 1 0 01-1-1v-9z" />,
-      calc: <><rect x="4" y="2" width="16" height="20" rx="2" /><line x1="8" y1="6" x2="16" y2="6" /><line x1="8" y1="10" x2="16" y2="10" /><line x1="8" y1="14" x2="12" y2="14" /></>,
-      shield: <path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7L12 2z" />,
-      chat: <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />,
-      search: <><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></>,
-      star: <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />,
-      check: <polyline points="20 6 9 17 4 12" />,
-      arrow: <><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></>,
-      chevron: <polyline points="6 9 12 15 18 9" />,
-      pin: <><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" /><circle cx="12" cy="10" r="3" /></>,
-      bed: <><path d="M2 4v16" /><path d="M2 8h18a2 2 0 012 2v10" /><path d="M2 17h20" /><path d="M6 8v9" /></>
+      home:    () => h('path', { d: 'M3 12l9-9 9 9v9a1 1 0 01-1 1h-5v-5h-6v5H4a1 1 0 01-1-1v-9z' }),
+      calc:    () => h(React.Fragment, null, h('rect', { x:'4', y:'2', width:'16', height:'20', rx:'2' }), h('line', { x1:'8', y1:'6', x2:'16', y2:'6' }), h('line', { x1:'8', y1:'10', x2:'16', y2:'10' }), h('line', { x1:'8', y1:'14', x2:'12', y2:'14' })),
+      shield:  () => h('path', { d: 'M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7L12 2z' }),
+      chat:    () => h('path', { d: 'M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z' }),
+      search:  () => h(React.Fragment, null, h('circle', { cx:'11', cy:'11', r:'8' }), h('line', { x1:'21', y1:'21', x2:'16.65', y2:'16.65' })),
+      star:    () => h('polygon', { points: '12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2' }),
+      check:   () => h('polyline', { points: '20 6 9 17 4 12' }),
+      arrow:   () => h(React.Fragment, null, h('line', { x1:'5', y1:'12', x2:'19', y2:'12' }), h('polyline', { points:'12 5 19 12 12 19' })),
+      chevron: () => h('polyline', { points: '6 9 12 15 18 9' }),
+      pin:     () => h(React.Fragment, null, h('path', { d: 'M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z' }), h('circle', { cx:'12', cy:'10', r:'3' })),
+      bed:     () => h(React.Fragment, null, h('path', { d: 'M2 4v16' }), h('path', { d: 'M2 8h18a2 2 0 012 2v10' }), h('path', { d: 'M2 17h20' }), h('path', { d: 'M6 8v9' }))
     };
 
     function Ico({ name, size = 20, ...rest }) {
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...rest}>
-          {PATHS[name]}
-        </svg>
+      return h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none',
+        stroke: 'currentColor', strokeWidth: '2', strokeLinecap: 'round', strokeLinejoin: 'round', ...rest },
+        PATHS[name]()
       );
     }
 
     function WaIco({ size = 22, ...rest }) {
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" {...rest}>
-          <path d="M12 2C6.48 2 2 6.48 2 12c0 1.9.52 3.67 1.42 5.18L2 22l4.96-1.38A9.97 9.97 0 0012 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm4.98 13.98c-.2.57-1.18 1.09-1.63 1.16-.4.06-.93.08-1.5-.1-.37-.11-.84-.27-1.45-.53-2.55-1.1-4.21-3.66-4.34-3.82-.12-.17-1.04-1.39-1.04-2.66 0-1.27.66-1.9.92-2.16.25-.26.54-.32.72-.32h.51c.16 0 .38.06.59.48l.8 1.9c.07.16.11.34 0 .5l-.3.5-.3.38c-.1.13-.22.28-.1.55.14.28.6 1 1.29 1.62.88.79 1.62 1.03 1.9 1.16.28.12.44.1.6-.06l.42-.49c.17-.2.34-.18.57-.1l1.81.85c.23.11.38.17.43.26.05.1.05.57-.15 1.14z" />
-        </svg>
+      return h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'currentColor', ...rest },
+        h('path', { d: 'M12 2C6.48 2 2 6.48 2 12c0 1.9.52 3.67 1.42 5.18L2 22l4.96-1.38A9.97 9.97 0 0012 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm4.98 13.98c-.2.57-1.18 1.09-1.63 1.16-.4.06-.93.08-1.5-.1-.37-.11-.84-.27-1.45-.53-2.55-1.1-4.21-3.66-4.34-3.82-.12-.17-1.04-1.39-1.04-2.66 0-1.27.66-1.9.92-2.16.25-.26.54-.32.72-.32h.51c.16 0 .38.06.59.48l.8 1.9c.07.16.11.34 0 .5l-.3.5-.3.38c-.1.13-.22.28-.1.55.14.28.6 1 1.29 1.62.88.79 1.62 1.03 1.9 1.16.28.12.44.1.6-.06l.42-.49c.17-.2.34-.18.57-.1l1.81.85c.23.11.38.17.43.26.05.1.05.57-.15 1.14z' })
       );
     }
 
     function LogoIcon({ color = '#4DA6FF', size = 28 }) {
-      return (
-        <svg width={size} height={Math.round(size * .78)} viewBox="0 0 28 22" fill="none">
-          <circle cx="14" cy="10" r="6" fill={color} opacity=".2" />
-          <path d="M8 10 A6 6 0 0 1 20 10" stroke={color} strokeWidth="2.5" strokeLinecap="round" fill="none" />
-          <line x1="14" y1="3" x2="14" y2="1" stroke={color} strokeWidth="2" strokeLinecap="round" />
-          <line x1="19.5" y1="5.5" x2="21" y2="4" stroke={color} strokeWidth="2" strokeLinecap="round" />
-          <line x1="8.5" y1="5.5" x2="7" y2="4" stroke={color} strokeWidth="2" strokeLinecap="round" />
-          <line x1="23" y1="10" x2="26" y2="10" stroke={color} strokeWidth="2" strokeLinecap="round" />
-          <line x1="2" y1="10" x2="5" y2="10" stroke={color} strokeWidth="2" strokeLinecap="round" />
-          <line x1="1" y1="14" x2="27" y2="14" stroke={color} strokeWidth="2.5" strokeLinecap="round" />
-        </svg>
+      return h('svg', { width: size, height: Math.round(size * .78), viewBox: '0 0 28 22', fill: 'none' },
+        h('circle', { cx:'14', cy:'10', r:'6', fill: color, opacity:'.2' }),
+        h('path', { d: 'M8 10 A6 6 0 0 1 20 10', stroke: color, strokeWidth:'2.5', strokeLinecap:'round', fill:'none' }),
+        h('line', { x1:'14', y1:'3', x2:'14', y2:'1', stroke: color, strokeWidth:'2', strokeLinecap:'round' }),
+        h('line', { x1:'19.5', y1:'5.5', x2:'21', y2:'4', stroke: color, strokeWidth:'2', strokeLinecap:'round' }),
+        h('line', { x1:'8.5', y1:'5.5', x2:'7', y2:'4', stroke: color, strokeWidth:'2', strokeLinecap:'round' }),
+        h('line', { x1:'23', y1:'10', x2:'26', y2:'10', stroke: color, strokeWidth:'2', strokeLinecap:'round' }),
+        h('line', { x1:'2', y1:'10', x2:'5', y2:'10', stroke: color, strokeWidth:'2', strokeLinecap:'round' }),
+        h('line', { x1:'1', y1:'14', x2:'27', y2:'14', stroke: color, strokeWidth:'2.5', strokeLinecap:'round' })
       );
     }
 
@@ -797,157 +795,134 @@
         window.addEventListener('scroll', fn, { passive: true });
         return () => window.removeEventListener('scroll', fn);
       }, []);
-      return (
-        <nav className={`navbar${scrolled ? ' scrolled' : ''}`}>
-          <div className="nav-inner">
-            <a href="#" className="nav-brand">
-              <LogoIcon color="#4DA6FF" size={26} />
-              <span>Alvorada</span>
-            </a>
-            <ul className="nav-links">
-              <li><a href="#solucao">Como funciona</a></li>
-              <li><a href="#imoveis">Imóveis</a></li>
-              <li><a href="#faq">Dúvidas</a></li>
-            </ul>
-            <a href={waUrl(wa, 'Olá, gostaria de falar com um especialista da Alvorada.')}
-              className="btn-nav" target="_blank" rel="noopener noreferrer" onClick={trackLead}>
-              Falar com especialista
-            </a>
-          </div>
-        </nav>
+      return h('nav', { className: `navbar${scrolled ? ' scrolled' : ''}` },
+        h('div', { className: 'nav-inner' },
+          h('a', { href: '#', className: 'nav-brand' },
+            h(LogoIcon, { color: '#4DA6FF', size: 26 }),
+            h('span', null, 'Alvorada')
+          ),
+          h('ul', { className: 'nav-links' },
+            h('li', null, h('a', { href: '#solucao' }, 'Como funciona')),
+            h('li', null, h('a', { href: '#imoveis' }, 'Imóveis')),
+            h('li', null, h('a', { href: '#faq' }, 'Dúvidas'))
+          ),
+          h('a', { href: waUrl(wa, 'Olá, gostaria de falar com um especialista da Alvorada.'), className: 'btn-nav', target: '_blank', rel: 'noopener noreferrer', onClick: trackLead },
+            'Falar com especialista'
+          )
+        )
       );
     }
 
     /* ── Hero Key Visual ─────────────────────────────────────────────── */
     function HouseKeysSVG() {
-      return (
-        <svg width="130" height="108" viewBox="0 0 130 108" fill="none">
-          <path d="M65 10 L108 44 L108 96 L22 96 L22 44 Z"
-            fill="rgba(77,166,255,.10)" stroke="rgba(77,166,255,.40)" strokeWidth="2.5" strokeLinejoin="round" />
-          <path d="M65 6 L114 46 L16 46 Z"
-            fill="rgba(77,166,255,.15)" stroke="rgba(77,166,255,.40)" strokeWidth="2.5" strokeLinejoin="round" />
-          <rect x="50" y="64" width="30" height="32" rx="15"
-            fill="rgba(77,166,255,.15)" stroke="rgba(77,166,255,.35)" strokeWidth="1.5" />
-          <circle cx="94" cy="76" r="14" fill="white" stroke="#4DA6FF" strokeWidth="2.5" />
-          <circle cx="94" cy="76" r="7" fill="rgba(77,166,255,.2)" />
-          <circle cx="94" cy="76" r="3.5" fill="#4DA6FF" />
-          <rect x="104" y="73.5" width="20" height="5" rx="2.5" fill="#4DA6FF" />
-          <rect x="116" y="78.5" width="6" height="6" rx="1.5" fill="#4DA6FF" />
-          <rect x="108" y="78.5" width="6" height="5" rx="1.5" fill="#4DA6FF" />
-        </svg>
+      return h('svg', { width:'130', height:'108', viewBox:'0 0 130 108', fill:'none' },
+        h('path', { d:'M65 10 L108 44 L108 96 L22 96 L22 44 Z', fill:'rgba(77,166,255,.10)', stroke:'rgba(77,166,255,.40)', strokeWidth:'2.5', strokeLinejoin:'round' }),
+        h('path', { d:'M65 6 L114 46 L16 46 Z', fill:'rgba(77,166,255,.15)', stroke:'rgba(77,166,255,.40)', strokeWidth:'2.5', strokeLinejoin:'round' }),
+        h('rect', { x:'50', y:'64', width:'30', height:'32', rx:'15', fill:'rgba(77,166,255,.15)', stroke:'rgba(77,166,255,.35)', strokeWidth:'1.5' }),
+        h('circle', { cx:'94', cy:'76', r:'14', fill:'white', stroke:'#4DA6FF', strokeWidth:'2.5' }),
+        h('circle', { cx:'94', cy:'76', r:'7', fill:'rgba(77,166,255,.2)' }),
+        h('circle', { cx:'94', cy:'76', r:'3.5', fill:'#4DA6FF' }),
+        h('rect', { x:'104', y:'73.5', width:'20', height:'5', rx:'2.5', fill:'#4DA6FF' }),
+        h('rect', { x:'116', y:'78.5', width:'6', height:'6', rx:'1.5', fill:'#4DA6FF' }),
+        h('rect', { x:'108', y:'78.5', width:'6', height:'5', rx:'1.5', fill:'#4DA6FF' })
       );
     }
 
     function HeroKeyVisual() {
-      return (
-        <div className="hkv">
-          <div className="hkv-blob" />
-          <div className="hkv-dot hkv-d1" />
-          <div className="hkv-dot hkv-d2" />
-          <div className="hkv-dot hkv-d3" />
-
-          <div className="hkv-card hkv-back">
-            <div className="hkv-row">
-              <div className="hkv-icon-wrap hkv-green">
-                <Ico name="check" size={13} />
-              </div>
-              <div>
-                <div className="hkv-clbl">Carta de crédito</div>
-                <div className="hkv-cval">Aprovada! R$ 165.000</div>
-              </div>
-            </div>
-            <div className="hkv-bar"><div className="hkv-bar-fill" /></div>
-            <div className="hkv-bar-txt">Processo 100% concluído</div>
-          </div>
-
-          <div className="hkv-card hkv-front">
-            <div className="hkv-illus"><HouseKeysSVG /></div>
-            <div className="hkv-badge">Parabéns!</div>
-            <div className="hkv-ctitle">Chaves entregues</div>
-            <div className="hkv-caddr"><Ico name="pin" size={11} /> Residencial Aurora, JP</div>
-          </div>
-        </div>
+      return h('div', { className: 'hkv' },
+        h('div', { className: 'hkv-blob' }),
+        h('div', { className: 'hkv-dot hkv-d1' }),
+        h('div', { className: 'hkv-dot hkv-d2' }),
+        h('div', { className: 'hkv-dot hkv-d3' }),
+        h('div', { className: 'hkv-card hkv-back' },
+          h('div', { className: 'hkv-row' },
+            h('div', { className: 'hkv-icon-wrap hkv-green' }, h(Ico, { name: 'check', size: 13 })),
+            h('div', null,
+              h('div', { className: 'hkv-clbl' }, 'Carta de crédito'),
+              h('div', { className: 'hkv-cval' }, 'Aprovada! R$ 165.000')
+            )
+          ),
+          h('div', { className: 'hkv-bar' }, h('div', { className: 'hkv-bar-fill' })),
+          h('div', { className: 'hkv-bar-txt' }, 'Processo 100% concluído')
+        ),
+        h('div', { className: 'hkv-card hkv-front' },
+          h('div', { className: 'hkv-illus' }, h(HouseKeysSVG, null)),
+          h('div', { className: 'hkv-badge' }, 'Parabéns!'),
+          h('div', { className: 'hkv-ctitle' }, 'Chaves entregues'),
+          h('div', { className: 'hkv-caddr' }, h(Ico, { name: 'pin', size: 11 }), ' Residencial Aurora, JP')
+        )
       );
     }
 
     /* ── Hero ────────────────────────────────────────────────────────── */
     function HeroSection({ wa, ctaLabel }) {
-      return (
-        <section className="hero-sec" id="hero">
-          <div className="container">
-            <div className="hero-grid">
-              <div className="hero-left">
-                <div className="hero-badge reveal">Minha Casa Minha Vida</div>
-                <h1 className="hero-h1 reveal d1">
-                  A sua casa própria pode custar{' '}
-                  <span className="hero-accent">menos que o seu aluguel</span>
-                </h1>
-                <p className="hero-sub reveal d2">
-                  Nós te ajudamos a sair do aluguel, conquistar o seu imóvel com entrada zero — e cuidamos de toda a burocracia pra você.
-                </p>
-                <div className="hero-ctas reveal d3">
-                  <a href={waUrl(wa, 'Quero simular meu financiamento gratuitamente.')}
-                    className="btn-p lg" target="_blank" rel="noopener noreferrer" onClick={trackLead}>
-                    {ctaLabel} <Ico name="arrow" size={18} />
-                  </a>
-                  <a href="#imoveis" className="btn-ghost">Ver imóveis disponíveis</a>
-                </div>
-                <div className="hero-stats reveal d4">
-                  <div className="hero-stat">
-                    <span className="hs-val">R$ 2.150</span>
-                    <span className="hs-lbl">Renda mínima</span>
-                  </div>
-                  <div className="hero-stat-div" />
-                  <div className="hero-stat">
-                    <span className="hs-val">R$ 0</span>
-                    <span className="hs-lbl">Entrada</span>
-                  </div>
-                  <div className="hero-stat-div" />
-                  <div className="hero-stat">
-                    <span className="hs-val">100%</span>
-                    <span className="hs-lbl">Gratuito</span>
-                  </div>
-                </div>
-              </div>
-              <div className="hero-right reveal d2">
-                <div className="hero-visual">
-                  <HeroKeyVisual />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+      return h('section', { className: 'hero-sec', id: 'hero' },
+        h('div', { className: 'container' },
+          h('div', { className: 'hero-grid' },
+            h('div', { className: 'hero-left' },
+              h('div', { className: 'hero-badge reveal' }, 'Minha Casa Minha Vida'),
+              h('h1', { className: 'hero-h1 reveal d1' },
+                'A sua casa própria pode custar ',
+                h('span', { className: 'hero-accent' }, 'menos que o seu aluguel')
+              ),
+              h('p', { className: 'hero-sub reveal d2' },
+                'Nós te ajudamos a sair do aluguel, conquistar o seu imóvel com entrada zero — e cuidamos de toda a burocracia pra você.'
+              ),
+              h('div', { className: 'hero-ctas reveal d3' },
+                h('a', { href: waUrl(wa, 'Quero simular meu financiamento gratuitamente.'), className: 'btn-p lg', target: '_blank', rel: 'noopener noreferrer', onClick: trackLead },
+                  ctaLabel, ' ', h(Ico, { name: 'arrow', size: 18 })
+                ),
+                h('a', { href: '#imoveis', className: 'btn-ghost' }, 'Ver imóveis disponíveis')
+              ),
+              h('div', { className: 'hero-stats reveal d4' },
+                h('div', { className: 'hero-stat' },
+                  h('span', { className: 'hs-val' }, 'R$ 2.150'),
+                  h('span', { className: 'hs-lbl' }, 'Renda mínima')
+                ),
+                h('div', { className: 'hero-stat-div' }),
+                h('div', { className: 'hero-stat' },
+                  h('span', { className: 'hs-val' }, 'R$ 0'),
+                  h('span', { className: 'hs-lbl' }, 'Entrada')
+                ),
+                h('div', { className: 'hero-stat-div' }),
+                h('div', { className: 'hero-stat' },
+                  h('span', { className: 'hs-val' }, '100%'),
+                  h('span', { className: 'hs-lbl' }, 'Gratuito')
+                )
+              )
+            ),
+            h('div', { className: 'hero-right reveal d2' },
+              h('div', { className: 'hero-visual' }, h(HeroKeyVisual, null))
+            )
+          )
+        )
       );
     }
 
     /* ── Opening / Hook ──────────────────────────────────────────────── */
     function OpeningSection({ wa }) {
-      return (
-        <section id="abertura">
-          <div className="container">
-            <div className="opening-inner">
-              <p className="opening-q reveal">
-                Você já parou pra calcular quanto pagou de aluguel nos últimos 5 anos?
-              </p>
-              <p className="opening-text reveal d1">
-                Esse dinheiro foi embora. Não virou patrimônio. Não virou nada.<br />
-                <strong>A boa notícia:</strong> se você tem renda a partir de R$2.150, você já pode se qualificar pra comprar o seu imóvel — com parcela parecida com o que você paga hoje de aluguel. A Alvorada existe pra tornar isso real.
-              </p>
-              <div className="opening-pills reveal d2">
-                <div className="pill"><Ico name="check" size={15} /> Renda a partir de R$2.150</div>
-                <div className="pill"><Ico name="check" size={15} /> Entrada zero na maioria dos casos</div>
-                <div className="pill"><Ico name="check" size={15} /> Parcela similar ao aluguel</div>
-              </div>
-              <div style={{ textAlign: 'center', marginTop: '36px' }} className="reveal d3">
-                <a href={waUrl(wa, 'Quero simular meu financiamento gratuitamente.')}
-                  className="btn-p lg" target="_blank" rel="noopener noreferrer" onClick={trackLead}>
-                  Simular gratuitamente <Ico name="arrow" size={18} />
-                </a>
-                <p className="lgpd-note">Ao entrar em contato, você concorda com nossa <a href="#">Política de Privacidade</a> conforme a LGPD.</p>
-              </div>
-            </div>
-          </div>
-        </section>
+      return h('section', { id: 'abertura' },
+        h('div', { className: 'container' },
+          h('div', { className: 'opening-inner' },
+            h('p', { className: 'opening-q reveal' }, 'Você já parou pra calcular quanto pagou de aluguel nos últimos 5 anos?'),
+            h('p', { className: 'opening-text reveal d1' },
+              'Esse dinheiro foi embora. Não virou patrimônio. Não virou nada.',
+              h('br', null),
+              h('strong', null, 'A boa notícia:'), ' se você tem renda a partir de R$2.150, você já pode se qualificar pra comprar o seu imóvel — com parcela parecida com o que você paga hoje de aluguel. A Alvorada existe pra tornar isso real.'
+            ),
+            h('div', { className: 'opening-pills reveal d2' },
+              h('div', { className: 'pill' }, h(Ico, { name: 'check', size: 15 }), ' Renda a partir de R$2.150'),
+              h('div', { className: 'pill' }, h(Ico, { name: 'check', size: 15 }), ' Entrada zero na maioria dos casos'),
+              h('div', { className: 'pill' }, h(Ico, { name: 'check', size: 15 }), ' Parcela similar ao aluguel')
+            ),
+            h('div', { style: { textAlign: 'center', marginTop: '36px' }, className: 'reveal d3' },
+              h('a', { href: waUrl(wa, 'Quero simular meu financiamento gratuitamente.'), className: 'btn-p lg', target: '_blank', rel: 'noopener noreferrer', onClick: trackLead },
+                'Simular gratuitamente ', h(Ico, { name: 'arrow', size: 18 })
+              ),
+              h('p', { className: 'lgpd-note' }, 'Ao entrar em contato, você concorda com nossa ', h('a', { href: '#' }, 'Política de Privacidade'), ' conforme a LGPD.')
+            )
+          )
+        )
       );
     }
 
@@ -961,73 +936,66 @@
     ];
 
     function PainSection() {
-      return (
-        <section className="pain-sec" id="dores">
-          <div className="container">
-            <div className="section-header">
-              <div className="sec-label reveal">Você se identifica?</div>
-              <h2 className="sec-title reveal d1">Você já pensou em comprar um imóvel<br />— mas travou antes de começar?</h2>
-            </div>
-            <div className="pain-grid">
-              {PAINS.map((p, i) => (
-                <div key={i} className={`pain-card reveal d${i % 4 + 1}`}>{p}</div>
-              ))}
-            </div>
-            <p className="pain-close reveal">
-              Se você se identificou com <strong>pelo menos um</strong> desses pensamentos, esse site foi feito pra você.
-            </p>
-          </div>
-        </section>
+      return h('section', { className: 'pain-sec', id: 'dores' },
+        h('div', { className: 'container' },
+          h('div', { className: 'section-header' },
+            h('div', { className: 'sec-label reveal' }, 'Você se identifica?'),
+            h('h2', { className: 'sec-title reveal d1' }, 'Você já pensou em comprar um imóvel', h('br', null), '— mas travou antes de começar?')
+          ),
+          h('div', { className: 'pain-grid' },
+            ...PAINS.map((p, i) => h('div', { key: i, className: `pain-card reveal d${i % 4 + 1}` }, p))
+          ),
+          h('p', { className: 'pain-close reveal' },
+            'Se você se identificou com ', h('strong', null, 'pelo menos um'), ' desses pensamentos, esse site foi feito pra você.'
+          )
+        )
       );
     }
 
     /* ── Solution ────────────────────────────────────────────────────── */
     function SolutionSection({ wa }) {
-      return (
-        <section id="solucao">
-          <div className="container">
-            <div className="solution-grid">
-              <div className="reveal">
-                <div className="sec-label" style={{ marginBottom: '16px' }}>A solução</div>
-                <h2 className="solution-title">O Programa Minha Casa Minha Vida mudou tudo isso.</h2>
-                <div className="solution-block">
-                  <p>Para famílias com renda de até R$3.200, o governo oferece <strong>subsídio direto</strong> — parte do valor do imóvel é bancada pelo governo, não por você. Parcelas menores, entrada reduzida ou zero.</p>
-                </div>
-                <div className="solution-block">
-                  <p>Para quem tem renda acima disso, o MCMV ainda oferece <strong>taxas reduzidas e prazos mais longos</strong> — melhores que o mercado tradicional.</p>
-                </div>
-                <div className="solution-block">
-                  <p>A Alvorada é especialista nesse caminho. Analisamos o seu perfil, buscamos o melhor imóvel e conduzimos todo o processo de aprovação — <strong>do início ao fim</strong>.</p>
-                </div>
-                <a href={waUrl(wa, 'Quero dar o primeiro passo com a Alvorada.')}
-                  className="btn-p" style={{ marginTop: '28px' }} target="_blank" rel="noopener noreferrer" onClick={trackLead}>
-                  Dar o primeiro passo <Ico name="arrow" size={16} />
-                </a>
-              </div>
-              <div className="solution-vis reveal d2">
-                <div className="mcmv-tier">
-                  <div className="tier-lbl">Faixa 1 — Subsídio direto</div>
-                  <div className="tier-title">Renda familiar até R$3.200</div>
-                  <div className="tier-desc">Governo banca parte do imóvel. Parcelas menores, entrada reduzida ou zero. Receba até 55 Mil de Subsídio do Governo.</div>
-                </div>
-                <div className="mcmv-tier green">
-                  <div className="tier-lbl green">FAIXA 2 E 4 — TAXAS ESPECIAIS</div>
-                  <div className="tier-title">Renda familiar até R$13.000</div>
-                  <div className="tier-desc">Sem subsídio, mas com taxas e condições melhores que o mercado tradicional.</div>
-                </div>
-                <div className="alv-checklist">
-                  <div className="alv-checklist-lbl">A Alvorada cuida de tudo</div>
-                  {['Análise gratuita do seu perfil', 'Busca dos melhores imóveis', 'Documentação completa', 'Aprovação da carta de crédito'].map((item, i) => (
-                    <div key={i} className="alv-check-item">
-                      <span style={{ color: 'var(--blue)' }}><Ico name="check" size={15} /></span>
-                      {item}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+      return h('section', { id: 'solucao' },
+        h('div', { className: 'container' },
+          h('div', { className: 'solution-grid' },
+            h('div', { className: 'reveal' },
+              h('div', { className: 'sec-label', style: { marginBottom: '16px' } }, 'A solução'),
+              h('h2', { className: 'solution-title' }, 'O Programa Minha Casa Minha Vida mudou tudo isso.'),
+              h('div', { className: 'solution-block' },
+                h('p', null, 'Para famílias com renda de até R$3.200, o governo oferece ', h('strong', null, 'subsídio direto'), ' — parte do valor do imóvel é bancada pelo governo, não por você. Parcelas menores, entrada reduzida ou zero.')
+              ),
+              h('div', { className: 'solution-block' },
+                h('p', null, 'Para quem tem renda acima disso, o MCMV ainda oferece ', h('strong', null, 'taxas reduzidas e prazos mais longos'), ' — melhores que o mercado tradicional.')
+              ),
+              h('div', { className: 'solution-block' },
+                h('p', null, 'A Alvorada é especialista nesse caminho. Analisamos o seu perfil, buscamos o melhor imóvel e conduzimos todo o processo de aprovação — ', h('strong', null, 'do início ao fim'), '.')
+              ),
+              h('a', { href: waUrl(wa, 'Quero dar o primeiro passo com a Alvorada.'), className: 'btn-p', style: { marginTop: '28px' }, target: '_blank', rel: 'noopener noreferrer', onClick: trackLead },
+                'Dar o primeiro passo ', h(Ico, { name: 'arrow', size: 16 })
+              )
+            ),
+            h('div', { className: 'solution-vis reveal d2' },
+              h('div', { className: 'mcmv-tier' },
+                h('div', { className: 'tier-lbl' }, 'Faixa 1 — Subsídio direto'),
+                h('div', { className: 'tier-title' }, 'Renda familiar até R$3.200'),
+                h('div', { className: 'tier-desc' }, 'Governo banca parte do imóvel. Parcelas menores, entrada reduzida ou zero. Receba até 55 Mil de Subsídio do Governo.')
+              ),
+              h('div', { className: 'mcmv-tier green' },
+                h('div', { className: 'tier-lbl green' }, 'FAIXA 2 E 4 — TAXAS ESPECIAIS'),
+                h('div', { className: 'tier-title' }, 'Renda familiar até R$13.000'),
+                h('div', { className: 'tier-desc' }, 'Sem subsídio, mas com taxas e condições melhores que o mercado tradicional.')
+              ),
+              h('div', { className: 'alv-checklist' },
+                h('div', { className: 'alv-checklist-lbl' }, 'A Alvorada cuida de tudo'),
+                ...['Análise gratuita do seu perfil', 'Busca dos melhores imóveis', 'Documentação completa', 'Aprovação da carta de crédito'].map((item, i) =>
+                  h('div', { key: i, className: 'alv-check-item' },
+                    h('span', { style: { color: 'var(--blue)' } }, h(Ico, { name: 'check', size: 15 })),
+                    item
+                  )
+                )
+              )
+            )
+          )
+        )
       );
     }
 
@@ -1042,88 +1010,79 @@
     ];
 
     function StepKeyIcon() {
-      return (
-        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-          <circle cx="17" cy="24" r="10" stroke="white" strokeWidth="2.5" fill="none" />
-          <circle cx="17" cy="24" r="5" fill="rgba(255,255,255,.25)" />
-          <circle cx="17" cy="24" r="2.5" fill="white" />
-          <rect x="25" y="22" width="16" height="4" rx="2" fill="white" />
-          <rect x="34" y="26" width="5" height="5" rx="1.5" fill="white" />
-          <rect x="27.5" y="26" width="5" height="4" rx="1.5" fill="white" />
-        </svg>
+      return h('svg', { width:'48', height:'48', viewBox:'0 0 48 48', fill:'none' },
+        h('circle', { cx:'17', cy:'24', r:'10', stroke:'white', strokeWidth:'2.5', fill:'none' }),
+        h('circle', { cx:'17', cy:'24', r:'5', fill:'rgba(255,255,255,.25)' }),
+        h('circle', { cx:'17', cy:'24', r:'2.5', fill:'white' }),
+        h('rect', { x:'25', y:'22', width:'16', height:'4', rx:'2', fill:'white' }),
+        h('rect', { x:'34', y:'26', width:'5', height:'5', rx:'1.5', fill:'white' }),
+        h('rect', { x:'27.5', y:'26', width:'5', height:'4', rx:'1.5', fill:'white' })
       );
     }
 
     function StepsSection({ wa }) {
-      return (
-        <section className="steps-sec" id="passos">
-          <div className="container">
-            <div className="section-header">
-              <div className="sec-label reveal">Como funciona</div>
-              <h2 className="sec-title reveal d1">7 Passos para o Sonho da Casa Própria</h2>
-              <p className="sec-sub reveal d2">A gente não some depois que você entra em contato. A Alvorada caminha com você em cada etapa — do início até a chave na mão.</p>
-            </div>
-            <div className="steps-board reveal">
-              {STEPS_DATA.map((s, i) => (
-                <div key={s.n} className={`step-tile step-tile-${i + 1}`}>
-                  <div className="step-n">{s.n}</div>
-                  <div className="step-icon-wrap">
-                    {s.icon === 'wa'
-                      ? <WaIco size={18} style={{ color: 'var(--blue)' }} />
-                      : <Ico name={s.icon} size={18} />}
-                  </div>
-                  <div className="step-title">{s.title}</div>
-                  <div className="step-body">{s.body}</div>
-                </div>
-              ))}
-
-              <div className="step-tile step-tile-7 step-goal">
-                <div className="step-goal-inner">
-                  <div className="step-n step-n-goal">07</div>
-                  <StepKeyIcon />
-                  <div className="step-goal-title">Sonho realizado</div>
-                  <div className="step-goal-body">A chave é sua. O endereço é seu. O patrimônio é seu.</div>
-                  <div className="step-goal-note">Sete etapas. Um especialista do seu lado em cada uma delas.</div>
-                  <a href={waUrl(wa, 'Quero dar o primeiro passo rumo à minha casa própria!')}
-                    className="step-goal-btn" target="_blank" rel="noopener noreferrer" onClick={trackLead}>
-                    Começar agora <Ico name="arrow" size={16} />
-                  </a>
-                </div>
-              </div>
-
-              <div className="step-conn step-conn-12"><div className="sc-arrow sc-right" /></div>
-              <div className="step-conn step-conn-23"><div className="sc-arrow sc-right" /></div>
-              <div className="step-conn step-conn-34"><div className="sc-arrow sc-down" /></div>
-              <div className="step-conn step-conn-45"><div className="sc-arrow sc-left" /></div>
-              <div className="step-conn step-conn-56"><div className="sc-arrow sc-left" /></div>
-              <div className="step-conn step-conn-67"><div className="sc-arrow sc-down" /></div>
-            </div>
-          </div>
-        </section>
+      return h('section', { className: 'steps-sec', id: 'passos' },
+        h('div', { className: 'container' },
+          h('div', { className: 'section-header' },
+            h('div', { className: 'sec-label reveal' }, 'Como funciona'),
+            h('h2', { className: 'sec-title reveal d1' }, '7 Passos para o Sonho da Casa Própria'),
+            h('p', { className: 'sec-sub reveal d2' }, 'A gente não some depois que você entra em contato. A Alvorada caminha com você em cada etapa — do início até a chave na mão.')
+          ),
+          h('div', { className: 'steps-board reveal' },
+            ...STEPS_DATA.map((s, i) =>
+              h('div', { key: s.n, className: `step-tile step-tile-${i + 1}` },
+                h('div', { className: 'step-n' }, s.n),
+                h('div', { className: 'step-icon-wrap' },
+                  s.icon === 'wa'
+                    ? h(WaIco, { size: 18, style: { color: 'var(--blue)' } })
+                    : h(Ico, { name: s.icon, size: 18 })
+                ),
+                h('div', { className: 'step-title' }, s.title),
+                h('div', { className: 'step-body' }, s.body)
+              )
+            ),
+            h('div', { className: 'step-tile step-tile-7 step-goal' },
+              h('div', { className: 'step-goal-inner' },
+                h('div', { className: 'step-n step-n-goal' }, '07'),
+                h(StepKeyIcon, null),
+                h('div', { className: 'step-goal-title' }, 'Sonho realizado'),
+                h('div', { className: 'step-goal-body' }, 'A chave é sua. O endereço é seu. O patrimônio é seu.'),
+                h('div', { className: 'step-goal-note' }, 'Sete etapas. Um especialista do seu lado em cada uma delas.'),
+                h('a', { href: waUrl(wa, 'Quero dar o primeiro passo rumo à minha casa própria!'), className: 'step-goal-btn', target: '_blank', rel: 'noopener noreferrer', onClick: trackLead },
+                  'Começar agora ', h(Ico, { name: 'arrow', size: 16 })
+                )
+              )
+            ),
+            h('div', { className: 'step-conn step-conn-12' }, h('div', { className: 'sc-arrow sc-right' })),
+            h('div', { className: 'step-conn step-conn-23' }, h('div', { className: 'sc-arrow sc-right' })),
+            h('div', { className: 'step-conn step-conn-34' }, h('div', { className: 'sc-arrow sc-down' })),
+            h('div', { className: 'step-conn step-conn-45' }, h('div', { className: 'sc-arrow sc-left' })),
+            h('div', { className: 'step-conn step-conn-56' }, h('div', { className: 'sc-arrow sc-left' })),
+            h('div', { className: 'step-conn step-conn-67' }, h('div', { className: 'sc-arrow sc-down' }))
+          )
+        )
       );
     }
 
     /* ── Benefits ────────────────────────────────────────────────────── */
     function BenefitsSection() {
-      return (
-        <section className="benefits-sec" id="beneficios">
-          <div className="container">
-            <div className="section-header">
-              <div className="sec-label reveal">Por que a Alvorada</div>
-              <h2 className="sec-title reveal d1">Tudo que você precisa pra realizar o sonho da casa própria</h2>
-              <p className="sec-sub reveal d2">Sem burocracia, sem custo, sem enrolação.</p>
-            </div>
-            <div className="benefits-grid">
-              {LP_DATA.benefits.map((b, i) => (
-                <div key={i} className={`ben-card reveal d${i % 3 + 1}`}>
-                  <div className="ben-icon"><Ico name={b.icon} size={22} /></div>
-                  <div className="ben-title">{b.title}</div>
-                  <div className="ben-desc">{b.desc}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+      return h('section', { className: 'benefits-sec', id: 'beneficios' },
+        h('div', { className: 'container' },
+          h('div', { className: 'section-header' },
+            h('div', { className: 'sec-label reveal' }, 'Por que a Alvorada'),
+            h('h2', { className: 'sec-title reveal d1' }, 'Tudo que você precisa pra realizar o sonho da casa própria'),
+            h('p', { className: 'sec-sub reveal d2' }, 'Sem burocracia, sem custo, sem enrolação.')
+          ),
+          h('div', { className: 'benefits-grid' },
+            ...LP_DATA.benefits.map((b, i) =>
+              h('div', { key: i, className: `ben-card reveal d${i % 3 + 1}` },
+                h('div', { className: 'ben-icon' }, h(Ico, { name: b.icon, size: 22 })),
+                h('div', { className: 'ben-title' }, b.title),
+                h('div', { className: 'ben-desc' }, b.desc)
+              )
+            )
+          )
+        )
       );
     }
 
@@ -1134,31 +1093,21 @@
         { num: '100%', lbl: 'Análise de Crédito Gratuita' },
         { num: 'R$ 0', lbl: 'Custo pra você' }
       ];
-      const testis = [
-        { focus: 'resultado', hint: 'ex: "Achei que não ia conseguir financiar, mas a Alvorada aprovou minha carta em poucas semanas."' },
-        { focus: 'entrada zero', hint: 'ex: "Não tinha nada guardado e consegui a minha casa sem pagar entrada."' },
-        { focus: 'facilidade', hint: 'ex: "Eles cuidaram de tudo. Eu só assinei os documentos."' }
-      ];
-      return (
-        <section className="social-sec" id="prova">
-          <div className="container">
-            <div className="section-header">
-              <div className="sec-label reveal" style={{ background: 'rgba(77,166,255,.14)', color: 'var(--blue)', border: '1px solid rgba(77,166,255,.25)' }}>
-                Resultados reais
-              </div>
-              <h2 className="sec-title reveal d1" style={{ color: 'white' }}>Famílias que realizaram o sonho da casa própria</h2>
-            </div>
-            <div className="social-stats reveal">
-              {stats.map((s, i) => (
-                <div key={i}>
-                  <div className="stat-num">{s.num}</div>
-                  <div className="stat-lbl">{s.lbl}</div>
-                </div>
-              ))}
-            </div>
-            {/* DEPOIMENTOS TEMPORARIAMENTE OCULTOS — reativar quando houver depoimentos reais */}
-          </div>
-        </section>
+      return h('section', { className: 'social-sec', id: 'prova' },
+        h('div', { className: 'container' },
+          h('div', { className: 'section-header' },
+            h('div', { className: 'sec-label reveal', style: { background: 'rgba(77,166,255,.14)', color: 'var(--blue)', border: '1px solid rgba(77,166,255,.25)' } }, 'Resultados reais'),
+            h('h2', { className: 'sec-title reveal d1', style: { color: 'white' } }, 'Famílias que realizaram o sonho da casa própria')
+          ),
+          h('div', { className: 'social-stats reveal' },
+            ...stats.map((s, i) =>
+              h('div', { key: i },
+                h('div', { className: 'stat-num' }, s.num),
+                h('div', { className: 'stat-lbl' }, s.lbl)
+              )
+            )
+          )
+        )
       );
     }
 
@@ -1172,250 +1121,213 @@
           document.querySelectorAll('.reveal:not(.visible)').forEach((el) => el.classList.add('visible'));
         }, 60);
       };
-      return (
-        <section id="imoveis">
-          <div className="container">
-            <div className="section-header">
-              <div className="sec-label reveal">Portfólio</div>
-              <h2 className="sec-title reveal d1">Imóveis selecionados pro seu perfil</h2>
-              <p className="sec-sub reveal d2">Estoque limitado. Condições sujeitas a disponibilidade.</p>
-            </div>
-            <div className="props-grid">
-              {visible.map((p, i) => (
-                <div key={p.id} className={`prop-card reveal d${i + 1}`}>
-                  <div style={{ position: 'relative' }}>
-                    <div className="prop-img" style={{ background: p.grad }}>
-                      <svg width="60" height="60" viewBox="0 0 24 24" fill="none"
-                        stroke="rgba(255,255,255,.22)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
-                        <polyline points="9 22 9 12 15 12 15 22" />
-                      </svg>
-                    </div>
-                    <div className="prop-badges">
-                      <span className="prop-badge">MCMV</span>
-                      {p.zero && <span className="prop-badge green">ENTRADA ZERO</span>}
-                    </div>
-                  </div>
-                  <div className="prop-body">
-                    <div className="prop-name">{p.name}</div>
-                    <div className="prop-loc"><Ico name="pin" size={12} /> {p.hood} • {p.city}</div>
-                    <div className="prop-specs">
-                      <span className="prop-spec"><Ico name="bed" size={13} /> {p.beds} quartos</span>
-                      {p.suite && <span className="prop-spec"><Ico name="check" size={12} /> Suíte</span>}
-                      {p.balcony && <span className="prop-spec"><Ico name="check" size={12} /> Varanda</span>}
-                    </div>
-                    <div className="prop-foot">
-                      <span className="prop-price">{p.price}</span>
-                      <a href={waUrl(wa, `Olá, tenho interesse no ${p.name}.`)}
-                        className="prop-cta" target="_blank" rel="noopener noreferrer">
-                        Tenho interesse <WaIco size={14} />
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="props-more">
-              {!showAll && (
-                <button className="btn-o" onClick={handleMore}>
-                  Ver mais imóveis <Ico name="chevron" size={16} />
-                </button>
-              )}
-            </div>
-            <p className="lgpd-note">Ao entrar em contato, você concorda com nossa <a href="#">Política de Privacidade</a> conforme a LGPD.</p>
-          </div>
-        </section>
+      return h('section', { id: 'imoveis' },
+        h('div', { className: 'container' },
+          h('div', { className: 'section-header' },
+            h('div', { className: 'sec-label reveal' }, 'Portfólio'),
+            h('h2', { className: 'sec-title reveal d1' }, 'Imóveis selecionados pro seu perfil'),
+            h('p', { className: 'sec-sub reveal d2' }, 'Estoque limitado. Condições sujeitas a disponibilidade.')
+          ),
+          h('div', { className: 'props-grid' },
+            ...visible.map((p, i) =>
+              h('div', { key: p.id, className: `prop-card reveal d${i + 1}` },
+                h('div', { style: { position: 'relative' } },
+                  h('div', { className: 'prop-img', style: { background: p.grad } },
+                    h('svg', { width:'60', height:'60', viewBox:'0 0 24 24', fill:'none', stroke:'rgba(255,255,255,.22)', strokeWidth:'1.5', strokeLinecap:'round', strokeLinejoin:'round' },
+                      h('path', { d: 'M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z' }),
+                      h('polyline', { points: '9 22 9 12 15 12 15 22' })
+                    )
+                  ),
+                  h('div', { className: 'prop-badges' },
+                    h('span', { className: 'prop-badge' }, 'MCMV'),
+                    p.zero ? h('span', { className: 'prop-badge green' }, 'ENTRADA ZERO') : null
+                  )
+                ),
+                h('div', { className: 'prop-body' },
+                  h('div', { className: 'prop-name' }, p.name),
+                  h('div', { className: 'prop-loc' }, h(Ico, { name: 'pin', size: 12 }), ` ${p.hood} • ${p.city}`),
+                  h('div', { className: 'prop-specs' },
+                    h('span', { className: 'prop-spec' }, h(Ico, { name: 'bed', size: 13 }), ` ${p.beds} quartos`),
+                    p.suite ? h('span', { className: 'prop-spec' }, h(Ico, { name: 'check', size: 12 }), ' Suíte') : null,
+                    p.balcony ? h('span', { className: 'prop-spec' }, h(Ico, { name: 'check', size: 12 }), ' Varanda') : null
+                  ),
+                  h('div', { className: 'prop-foot' },
+                    h('span', { className: 'prop-price' }, p.price),
+                    h('a', { href: waUrl(wa, `Olá, tenho interesse no ${p.name}.`), className: 'prop-cta', target: '_blank', rel: 'noopener noreferrer' },
+                      'Tenho interesse ', h(WaIco, { size: 14 })
+                    )
+                  )
+                )
+              )
+            )
+          ),
+          h('div', { className: 'props-more' },
+            !showAll ? h('button', { className: 'btn-o', onClick: handleMore },
+              'Ver mais imóveis ', h(Ico, { name: 'chevron', size: 16 })
+            ) : null
+          ),
+          h('p', { className: 'lgpd-note' }, 'Ao entrar em contato, você concorda com nossa ', h('a', { href: '#' }, 'Política de Privacidade'), ' conforme a LGPD.')
+        )
       );
     }
 
     /* ── Objections ──────────────────────────────────────────────────── */
     function ObjectionsSection() {
       const [open, setOpen] = useState(null);
-      return (
-        <section className="obj-sec" id="objecoes">
-          <div className="container">
-            <div className="section-header">
-              <div className="sec-label reveal">Dúvidas comuns</div>
-              <h2 className="sec-title reveal d1">Você não está sozinho nessa dúvida</h2>
-              <p className="sec-sub reveal d2">Respondemos as objeções mais comuns — com transparência.</p>
-            </div>
-            <div className="obj-list">
-              {LP_DATA.objections.map((item, i) => (
-                <div key={i} className={`obj-item${open === i ? ' open' : ''}`}>
-                  <div className="obj-header" onClick={() => setOpen(open === i ? null : i)}>
-                    <span className="obj-tag">Objeção {i + 1}</span>
-                    <span className="obj-q">{item.q}</span>
-                    <Ico name="chevron" size={20} className="obj-chev" />
-                  </div>
-                  <div className="obj-body">
-                    <div className="obj-body-in">{item.a}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+      return h('section', { className: 'obj-sec', id: 'objecoes' },
+        h('div', { className: 'container' },
+          h('div', { className: 'section-header' },
+            h('div', { className: 'sec-label reveal' }, 'Dúvidas comuns'),
+            h('h2', { className: 'sec-title reveal d1' }, 'Você não está sozinho nessa dúvida'),
+            h('p', { className: 'sec-sub reveal d2' }, 'Respondemos as objeções mais comuns — com transparência.')
+          ),
+          h('div', { className: 'obj-list' },
+            ...LP_DATA.objections.map((item, i) =>
+              h('div', { key: i, className: `obj-item${open === i ? ' open' : ''}` },
+                h('div', { className: 'obj-header', onClick: () => setOpen(open === i ? null : i) },
+                  h('span', { className: 'obj-tag' }, `Objeção ${i + 1}`),
+                  h('span', { className: 'obj-q' }, item.q),
+                  h(Ico, { name: 'chevron', size: 20, className: 'obj-chev' })
+                ),
+                h('div', { className: 'obj-body' },
+                  h('div', { className: 'obj-body-in' }, item.a)
+                )
+              )
+            )
+          )
+        )
       );
     }
 
     /* ── Guarantee ───────────────────────────────────────────────────── */
     function GuaranteeSection({ wa }) {
-      return (
-        <section className="guar-sec" id="garantia">
-          <div className="container">
-            <div className="guar-badge reveal">
-              <Ico name="shield" size={15} /> Garantia Alvorada
-            </div>
-            <h2 className="guar-title reveal d1">Nosso serviço é 100% gratuito pra você.</h2>
-            <p className="guar-text reveal d2">
-              Você não paga nada pela simulação, pela análise de perfil, nem pelo acompanhamento até a aprovação. Se não encontrarmos um caminho viável, te dizemos isso com clareza — sem enrolação e sem custo algum.
-            </p>
-            <a href={waUrl(wa, 'Quero começar minha análise gratuita com a Alvorada.')}
-              className="btn-guar reveal d3" target="_blank" rel="noopener noreferrer" onClick={trackLead}>
-              Começar análise gratuita <Ico name="arrow" size={18} />
-            </a>
-          </div>
-        </section>
+      return h('section', { className: 'guar-sec', id: 'garantia' },
+        h('div', { className: 'container' },
+          h('div', { className: 'guar-badge reveal' }, h(Ico, { name: 'shield', size: 15 }), ' Garantia Alvorada'),
+          h('h2', { className: 'guar-title reveal d1' }, 'Nosso serviço é 100% gratuito pra você.'),
+          h('p', { className: 'guar-text reveal d2' },
+            'Você não paga nada pela simulação, pela análise de perfil, nem pelo acompanhamento até a aprovação. Se não encontrarmos um caminho viável, te dizemos isso com clareza — sem enrolação e sem custo algum.'
+          ),
+          h('a', { href: waUrl(wa, 'Quero começar minha análise gratuita com a Alvorada.'), className: 'btn-guar reveal d3', target: '_blank', rel: 'noopener noreferrer', onClick: trackLead },
+            'Começar análise gratuita ', h(Ico, { name: 'arrow', size: 18 })
+          )
+        )
       );
     }
 
     /* ── Urgency ─────────────────────────────────────────────────────── */
     function UrgencyBanner({ wa }) {
-      return (
-        <div className="urgency">
-          <strong>Estoque limitado:</strong> Os imóveis com entrada zero saem rápido.{' '}
-          <a href={waUrl(wa, 'Quero simular antes que as unidades acabem.')} target="_blank" rel="noopener noreferrer" onClick={trackLead}>
-            Simule agora →
-          </a>
-        </div>
+      return h('div', { className: 'urgency' },
+        h('strong', null, 'Estoque limitado:'), ' Os imóveis com entrada zero saem rápido. ',
+        h('a', { href: waUrl(wa, 'Quero simular antes que as unidades acabem.'), target: '_blank', rel: 'noopener noreferrer', onClick: trackLead }, 'Simule agora →')
       );
     }
 
     /* ── FAQ ─────────────────────────────────────────────────────────── */
     function FAQSection() {
       const [open, setOpen] = useState(null);
-      return (
-        <section id="faq">
-          <div className="container">
-            <div className="section-header">
-              <div className="sec-label reveal">Perguntas frequentes</div>
-              <h2 className="sec-title reveal d1">Tire suas dúvidas</h2>
-              <p className="sec-sub reveal d2">Respondemos o que mais aparece — de forma clara e direta.</p>
-            </div>
-            <div className="faq-list">
-              {LP_DATA.faq.map((item, i) => (
-                <div key={i} className={`faq-item${open === i ? ' open' : ''}`}>
-                  <div className="faq-header" onClick={() => setOpen(open === i ? null : i)}>
-                    <span className="faq-q">{item.q}</span>
-                    <Ico name="chevron" size={20} className="faq-chev" />
-                  </div>
-                  <div className="faq-body">
-                    <div className="faq-body-in">{item.a}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+      return h('section', { id: 'faq' },
+        h('div', { className: 'container' },
+          h('div', { className: 'section-header' },
+            h('div', { className: 'sec-label reveal' }, 'Perguntas frequentes'),
+            h('h2', { className: 'sec-title reveal d1' }, 'Tire suas dúvidas'),
+            h('p', { className: 'sec-sub reveal d2' }, 'Respondemos o que mais aparece — de forma clara e direta.')
+          ),
+          h('div', { className: 'faq-list' },
+            ...LP_DATA.faq.map((item, i) =>
+              h('div', { key: i, className: `faq-item${open === i ? ' open' : ''}` },
+                h('div', { className: 'faq-header', onClick: () => setOpen(open === i ? null : i) },
+                  h('span', { className: 'faq-q' }, item.q),
+                  h(Ico, { name: 'chevron', size: 20, className: 'faq-chev' })
+                ),
+                h('div', { className: 'faq-body' },
+                  h('div', { className: 'faq-body-in' }, item.a)
+                )
+              )
+            )
+          )
+        )
       );
     }
 
     /* ── Final CTA ───────────────────────────────────────────────────── */
     function FinalCTASection({ wa }) {
-      return (
-        <section className="final-sec" id="contato">
-          <div className="container">
-            <h2 className="final-title reveal">
-              Não deixa mais um mês passar<br />
-              <span>pagando aluguel pra outra pessoa.</span>
-            </h2>
-            <p className="final-sub reveal d1">
-              A Alvorada está pronta pra te mostrar que isso é possível — do jeito que cabe no seu bolso.
-            </p>
-            <div style={{ textAlign: 'center' }} className="reveal d2">
-              <a href={waUrl(wa, 'Quero realizar o sonho da casa própria com a Alvorada.')}
-                className="btn-p lg" target="_blank" rel="noopener noreferrer" onClick={trackLead}>
-                Quero minha casa própria <WaIco size={20} />
-              </a>
-            </div>
-            <div className="final-pills reveal d3">
-              <span><Ico name="check" size={13} /> Atendimento gratuito</span>
-              <span><Ico name="check" size={13} /> Sem burocracia</span>
-              <span><Ico name="check" size={13} /> Sem compromisso</span>
-            </div>
-            <div className="ps-block reveal d4">
-              <div className="ps-lbl">PS</div>
-              <p className="ps-text">
-                O maior arrependimento de quem financia é ter esperado tanto tempo. As famílias que a Alvorada atendeu não tinham certeza se iam conseguir — mas deram o primeiro passo. E hoje estão na casa delas. O seu passo começa aqui.
-              </p>
-            </div>
-            <p className="lgpd-note" style={{ color: 'rgba(255,255,255,.28)', marginTop: '28px' }}>
-              Ao entrar em contato, você concorda com nossa <a href="#">Política de Privacidade</a> e com o tratamento dos seus dados conforme a LGPD.
-            </p>
-          </div>
-        </section>
+      return h('section', { className: 'final-sec', id: 'contato' },
+        h('div', { className: 'container' },
+          h('h2', { className: 'final-title reveal' },
+            'Não deixa mais um mês passar', h('br', null),
+            h('span', null, 'pagando aluguel pra outra pessoa.')
+          ),
+          h('p', { className: 'final-sub reveal d1' },
+            'A Alvorada está pronta pra te mostrar que isso é possível — do jeito que cabe no seu bolso.'
+          ),
+          h('div', { style: { textAlign: 'center' }, className: 'reveal d2' },
+            h('a', { href: waUrl(wa, 'Quero realizar o sonho da casa própria com a Alvorada.'), className: 'btn-p lg', target: '_blank', rel: 'noopener noreferrer', onClick: trackLead },
+              'Quero minha casa própria ', h(WaIco, { size: 20 })
+            )
+          ),
+          h('div', { className: 'final-pills reveal d3' },
+            h('span', null, h(Ico, { name: 'check', size: 13 }), ' Atendimento gratuito'),
+            h('span', null, h(Ico, { name: 'check', size: 13 }), ' Sem burocracia'),
+            h('span', null, h(Ico, { name: 'check', size: 13 }), ' Sem compromisso')
+          ),
+          h('div', { className: 'ps-block reveal d4' },
+            h('div', { className: 'ps-lbl' }, 'PS'),
+            h('p', { className: 'ps-text' },
+              'O maior arrependimento de quem financia é ter esperado tanto tempo. As famílias que a Alvorada atendeu não tinham certeza se iam conseguir — mas deram o primeiro passo. E hoje estão na casa delas. O seu passo começa aqui.'
+            )
+          ),
+          h('p', { className: 'lgpd-note', style: { color: 'rgba(255,255,255,.28)', marginTop: '28px' } },
+            'Ao entrar em contato, você concorda com nossa ', h('a', { href: '#' }, 'Política de Privacidade'), ' e com o tratamento dos seus dados conforme a LGPD.'
+          )
+        )
       );
     }
 
     /* ── Footer ──────────────────────────────────────────────────────── */
     function Footer() {
-      return (
-        <footer className="footer">
-          <div className="footer-inner">
-            <a href="#" className="footer-brand">
-              <LogoIcon color="white" size={24} />
-              Alvorada
-            </a>
-            <div className="footer-lgpd">
-              Ao entrar em contato, você concorda com nossa{' '}
-              <a href="#">Política de Privacidade</a>{' '}
-              e com o tratamento dos seus dados conforme a LGPD.{' '}
-              © {new Date().getFullYear()} Alvorada Imobiliária. Todos os direitos reservados.
-            </div>
-            <div className="footer-links">
-              <a href="#solucao">Como funciona</a>
-              <a href="#imoveis">Imóveis</a>
-              <a href="#faq">FAQ</a>
-              <a href="#">Privacidade</a>
-            </div>
-          </div>
-        </footer>
+      return h('footer', { className: 'footer' },
+        h('div', { className: 'footer-inner' },
+          h('a', { href: '#', className: 'footer-brand' }, h(LogoIcon, { color: 'white', size: 24 }), 'Alvorada'),
+          h('div', { className: 'footer-lgpd' },
+            'Ao entrar em contato, você concorda com nossa ',
+            h('a', { href: '#' }, 'Política de Privacidade'),
+            ' e com o tratamento dos seus dados conforme a LGPD. ',
+            `© ${new Date().getFullYear()} Alvorada Imobiliária. Todos os direitos reservados.`
+          ),
+          h('div', { className: 'footer-links' },
+            h('a', { href: '#solucao' }, 'Como funciona'),
+            h('a', { href: '#imoveis' }, 'Imóveis'),
+            h('a', { href: '#faq' }, 'FAQ'),
+            h('a', { href: '#' }, 'Privacidade')
+          )
+        )
       );
     }
 
     /* ── Floating WA ─────────────────────────────────────────────────── */
     function FloatingWA({ wa }) {
-      return (
-        <div className="floating-wa">
-          <a href={waUrl(wa, 'Olá! Gostaria de falar com um especialista da Alvorada.')}
-            target="_blank" rel="noopener noreferrer" title="Falar no WhatsApp" onClick={trackLead}>
-            <WaIco size={26} style={{ color: 'white' }} />
-          </a>
-        </div>
+      return h('div', { className: 'floating-wa' },
+        h('a', { href: waUrl(wa, 'Olá! Gostaria de falar com um especialista da Alvorada.'), target: '_blank', rel: 'noopener noreferrer', title: 'Falar no WhatsApp', onClick: trackLead },
+          h(WaIco, { size: 26, style: { color: 'white' } })
+        )
       );
     }
 
     /* ── Tweaks Panel (Alvorada) ─────────────────────────────────────── */
     function AlvoradaTweaks({ t, setTweak, show }) {
       if (!show) return null;
-      return (
-        <TweaksPanel title="Alvorada — Ajustes">
-          <TweakSection title="Contato">
-            <TweakText label="WhatsApp (só números, com DDI)" value={t.whatsapp}
-              onChange={(v) => setTweak('whatsapp', v)} placeholder="558393992363" />
-          </TweakSection>
-          <TweakSection title="Conteúdo">
-            <TweakText label="Texto do CTA principal" value={t.ctaLabel}
-              onChange={(v) => setTweak('ctaLabel', v)} />
-            <TweakToggle label="Banner de urgência" value={t.showUrgency}
-              onChange={(v) => setTweak('showUrgency', v)} />
-          </TweakSection>
-          <TweakSection title="Cor da marca">
-            <TweakColor label="Cor primária" value={t.primaryColor}
-              options={['#4DA6FF', '#2563EB', '#16A34A', '#7C3AED']}
-              onChange={(v) => setTweak('primaryColor', v)} />
-          </TweakSection>
-        </TweaksPanel>
+      return h(TweaksPanel, { title: 'Alvorada — Ajustes' },
+        h(TweakSection, { title: 'Contato' },
+          h(TweakText, { label: 'WhatsApp (só números, com DDI)', value: t.whatsapp, onChange: (v) => setTweak('whatsapp', v), placeholder: '558393992363' })
+        ),
+        h(TweakSection, { title: 'Conteúdo' },
+          h(TweakText, { label: 'Texto do CTA principal', value: t.ctaLabel, onChange: (v) => setTweak('ctaLabel', v) }),
+          h(TweakToggle, { label: 'Banner de urgência', value: t.showUrgency, onChange: (v) => setTweak('showUrgency', v) })
+        ),
+        h(TweakSection, { title: 'Cor da marca' },
+          h(TweakColor, { label: 'Cor primária', value: t.primaryColor, options: ['#4DA6FF', '#2563EB', '#16A34A', '#7C3AED'], onChange: (v) => setTweak('primaryColor', v) })
+        )
       );
     }
 
@@ -1430,31 +1342,27 @@
         s.textContent = `:root { --blue: ${t.primaryColor}; --blue-dk: color-mix(in srgb, ${t.primaryColor} 78%, #000 22%); --blue-deep: color-mix(in srgb, ${t.primaryColor} 65%, #000 35%); --blue-tint: color-mix(in srgb, ${t.primaryColor} 12%, #fff 88%); --blue-mid: color-mix(in srgb, ${t.primaryColor} 30%, #fff 70%); }`;
       }, [t.primaryColor]);
 
-      return (
-        <React.Fragment>
-          <NavBar wa={t.whatsapp} />
-          <HeroSection wa={t.whatsapp} ctaLabel={t.ctaLabel} />
-          {t.showUrgency && <UrgencyBanner wa={t.whatsapp} />}
-          <OpeningSection wa={t.whatsapp} />
-          <PainSection />
-          <SolutionSection wa={t.whatsapp} />
-          <StepsSection wa={t.whatsapp} />
-          <BenefitsSection />
-          <SocialProofSection />
-          {/* PORTFÓLIO TEMPORARIAMENTE OCULTO — reativar quando imóveis estiverem prontos */}
-          {/* <PropertiesSection wa={t.whatsapp} /> */}
-          <ObjectionsSection />
-          <GuaranteeSection wa={t.whatsapp} />
-          <FAQSection />
-          <FinalCTASection wa={t.whatsapp} />
-          <Footer />
-          <FloatingWA wa={t.whatsapp} />
-          <AlvoradaTweaks t={t} setTweak={setTweak} show={show} />
-        </React.Fragment>
+      return h(React.Fragment, null,
+        h(NavBar, { wa: t.whatsapp }),
+        h(HeroSection, { wa: t.whatsapp, ctaLabel: t.ctaLabel }),
+        t.showUrgency ? h(UrgencyBanner, { wa: t.whatsapp }) : null,
+        h(OpeningSection, { wa: t.whatsapp }),
+        h(PainSection, null),
+        h(SolutionSection, { wa: t.whatsapp }),
+        h(StepsSection, { wa: t.whatsapp }),
+        h(BenefitsSection, null),
+        h(SocialProofSection, null),
+        h(ObjectionsSection, null),
+        h(GuaranteeSection, { wa: t.whatsapp }),
+        h(FAQSection, null),
+        h(FinalCTASection, { wa: t.whatsapp }),
+        h(Footer, null),
+        h(FloatingWA, { wa: t.whatsapp }),
+        h(AlvoradaTweaks, { t, setTweak, show })
       );
     }
 
-    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    ReactDOM.createRoot(document.getElementById('root')).render(h(App, null));
   </script>
 </body>
 </html>
